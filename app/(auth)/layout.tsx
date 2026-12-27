@@ -39,12 +39,13 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
         <div className="relative z-10 max-w-md">
           <p className="text-2xl font-medium leading-snug tracking-tight text-foreground">
-            "The best notes app I've used - it actually{" "}
-            <span className="font-display italic text-primary">remembers</span>{" "}
-            how my ideas connect."
+            Notes that{" "}
+            <span className="font-display italic text-primary">connect</span>,
+            so your ideas build on each other instead of getting lost.
           </p>
           <p className="mt-4 text-sm text-muted-foreground">
-            Early user, beta testing
+            Write, link, ask and study, all in one place. Your notes stay
+            private to your account.
           </p>
         </div>
 

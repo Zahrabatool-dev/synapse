@@ -34,7 +34,13 @@ export function Footer() {
           © {new Date().getFullYear()} Synapse. Where your ideas connect.
         </p>
 
-        <div className="flex items-center gap-5 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-muted-foreground">
+          <Link href="/terms" className="transition-colors hover:text-foreground">
+            Terms
+          </Link>
+          <Link href="/privacy" className="transition-colors hover:text-foreground">
+            Privacy
+          </Link>
           <Link href="/login" className="transition-colors hover:text-foreground">
             Log in
           </Link>

@@ -1,22 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
+import {
+  friendlyAuthError,
+  isEmailNotConfirmedError,
+  safeNextPath,
+} from "@/lib/auth-errors";
 import { loginSchema, type LoginFormValues } from "@/lib/validations";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/shared/password-input";
 import { Button } from "@/components/ui/button";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = safeNextPath(searchParams.get("next"));
   const [isLoading, setIsLoading] = useState(false);
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
 
   const {
     register,
@@ -26,8 +35,16 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
+  // Already logged in? Go straight to the app (or the requested page).
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) router.replace(nextPath);
+    });
+  }, [router, nextPath]);
+
   async function onSubmit(values: LoginFormValues) {
     setIsLoading(true);
+    setUnconfirmedEmail(null);
 
     const { error } = await supabase.auth.signInWithPassword({
       email: values.email,
@@ -37,12 +54,38 @@ export default function LoginPage() {
     setIsLoading(false);
 
     if (error) {
-      toast.error(error.message);
+      toast.error(friendlyAuthError(error));
+      if (isEmailNotConfirmedError(error)) {
+        setUnconfirmedEmail(values.email);
+      }
       return;
     }
 
     toast.success("Welcome back!");
-    router.push("/dashboard");
+    router.replace(nextPath);
+  }
+
+  async function handleResend() {
+    if (!unconfirmedEmail || isResending) return;
+    setIsResending(true);
+
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: unconfirmedEmail,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+
+    setIsResending(false);
+
+    if (error) {
+      toast.error(friendlyAuthError(error));
+      return;
+    }
+
+    toast.success("Confirmation email sent. Please check your inbox.");
+    setUnconfirmedEmail(null);
   }
 
   return (
@@ -54,7 +97,7 @@ export default function LoginPage() {
         Log in to keep writing where you left off.
       </p>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4" noValidate>
         <div className="space-y-1.5">
           <label htmlFor="email" className="text-sm font-medium text-foreground">
             Email
@@ -62,7 +105,8 @@ export default function LoginPage() {
           <Input
             id="email"
             type="email"
-            placeholder="you@example.com"
+            placeholder="you@gmail.com"
+            autoComplete="email"
             {...register("email")}
           />
           {errors.email && (
@@ -82,6 +126,7 @@ export default function LoginPage() {
           <PasswordInput
             id="password"
             placeholder="Enter your password"
+            autoComplete="current-password"
             {...register("password")}
           />
           {errors.password && (
@@ -96,14 +141,50 @@ export default function LoginPage() {
             "Log in"
           )}
         </Button>
+
+        {unconfirmedEmail && (
+          <div className="rounded-lg border border-border bg-background p-4 text-sm text-muted-foreground">
+            <p>
+              Your email is not confirmed yet. We can send the confirmation
+              link to <strong>{unconfirmedEmail}</strong> again.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-3 w-full"
+              onClick={handleResend}
+              disabled={isResending}
+            >
+              {isResending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                "Resend confirmation email"
+              )}
+            </Button>
+          </div>
+        )}
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Don't have an account?{" "}
+        Don&apos;t have an account?{" "}
         <Link href="/signup" className="text-primary hover:underline">
           Sign up
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex justify-center py-8">
+          <Loader2 className="h-5 w-5 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

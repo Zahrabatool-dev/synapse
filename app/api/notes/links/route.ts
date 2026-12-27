@@ -1,51 +1,63 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import {
+  getAuthedClient,
+  unauthorized,
+  badRequest,
+  notFound,
+  serverError,
+  parseJsonBody,
+} from "@/lib/api-helpers";
+
+const createLinkSchema = z.object({
+  sourceNoteId: z.string().uuid(),
+  targetNoteId: z.string().uuid(),
+});
 
 export async function POST(request: NextRequest) {
-  const authHeader = request.headers.get('Authorization')
-  const token = authHeader?.replace('Bearer ', '')
+  const authed = await getAuthedClient(request);
+  if (!authed) return unauthorized();
+  const { supabase, user } = authed;
 
-  if (!token) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const body = await parseJsonBody(request);
+  const parsed = createLinkSchema.safeParse(body);
+  if (!parsed.success) return badRequest("Invalid note IDs");
+  const { sourceNoteId, targetNoteId } = parsed.data;
+
+  if (sourceNoteId === targetNoteId) {
+    return badRequest("A note cannot link to itself");
   }
 
-  const supabase = createSupabaseServerClient(token)
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token)
+  // Both ends of the link must belong to the caller. This check lives in
+  // code as well as in RLS, so ownership never depends on one layer alone.
+  const { data: owned, error: ownedError } = await supabase
+    .from("notes")
+    .select("id")
+    .eq("user_id", user.id)
+    .in("id", [sourceNoteId, targetNoteId]);
 
-  if (authError || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  if (ownedError) return serverError("note link ownership check", ownedError);
+  if (!owned || owned.length !== 2) return notFound("Note not found");
 
-  const body = await request.json()
-  const { sourceNoteId, targetNoteId } = body
+  const { data: existing, error: existingError } = await supabase
+    .from("note_links")
+    .select("id, source_note_id, target_note_id")
+    .eq("source_note_id", sourceNoteId)
+    .eq("target_note_id", targetNoteId)
+    .maybeSingle();
 
-  if (!sourceNoteId || !targetNoteId) {
-    return NextResponse.json({ error: 'Missing note IDs' }, { status: 400 })
-  }
-
-  const { data: existing } = await supabase
-    .from('note_links')
-    .select('id')
-    .eq('source_note_id', sourceNoteId)
-    .eq('target_note_id', targetNoteId)
-    .maybeSingle()
-
-  if (existing) {
-    return NextResponse.json(existing)
-  }
+  if (existingError) return serverError("note link lookup", existingError);
+  if (existing) return NextResponse.json(existing);
 
   const { data, error } = await supabase
-    .from('note_links')
+    .from("note_links")
     .insert({
       source_note_id: sourceNoteId,
       target_note_id: targetNoteId,
     })
     .select()
-    .single()
+    .single();
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
-
-  return NextResponse.json(data, { status: 201 })
+  if (error) return serverError("note link create", error);
+  return NextResponse.json(data, { status: 201 });
 }

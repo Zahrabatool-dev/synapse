@@ -1,99 +1,105 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import {
+  getAuthedClient,
+  unauthorized,
+  badRequest,
+  notFound,
+  serverError,
+  parseJsonBody,
+} from "@/lib/api-helpers";
+import { MAX_NOTE_CONTENT_CHARS } from "../route";
 
-async function getAuthedClient(request: NextRequest) {
-  const authHeader = request.headers.get('Authorization')
-  const token = authHeader?.replace('Bearer ', '')
-  if (!token) return null
-
-  const supabase = createSupabaseServerClient(token)
-  const { data: { user }, error } = await supabase.auth.getUser(token)
-  if (error || !user) return null
-
-  return { supabase, user }
-}
+const updateNoteSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200).optional(),
+    content: z
+      .unknown()
+      .nullable()
+      .optional()
+      .refine(
+        (value) =>
+          value === undefined ||
+          value === null ||
+          (typeof value === "object" &&
+            JSON.stringify(value).length <= MAX_NOTE_CONTENT_CHARS),
+        { message: "Note content is too large" }
+      ),
+  })
+  .refine((data) => data.title !== undefined || data.content !== undefined, {
+    message: "Nothing to update",
+  });
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authed = await getAuthedClient(request)
-  if (!authed) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-  const { supabase, user } = authed
-
-  const { id } = await params
+  const authed = await getAuthedClient(request);
+  if (!authed) return unauthorized();
+  const { supabase, user } = authed;
+  const { id } = await params;
 
   const { data, error } = await supabase
-    .from('notes')
-    .select('*')
-    .eq('id', id)
-    .eq('user_id', user.id)
-    .single()
+    .from("notes")
+    .select("*")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
 
-  if (error) {
-    return NextResponse.json({ error: 'Note not found' }, { status: 404 })
-  }
-
-  return NextResponse.json(data)
+  if (error) return serverError("note get", error);
+  if (!data) return notFound("Note not found");
+  return NextResponse.json(data);
 }
 
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authed = await getAuthedClient(request)
-  if (!authed) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-  const { supabase, user } = authed
+  const authed = await getAuthedClient(request);
+  if (!authed) return unauthorized();
+  const { supabase, user } = authed;
+  const { id } = await params;
 
-  const { id } = await params
-  const body = await request.json()
+  const body = await parseJsonBody(request);
+  const parsed = updateNoteSchema.safeParse(body);
+  if (!parsed.success) return badRequest("Invalid note data");
 
   const updateData: { title?: string; content?: unknown; updated_at: string } = {
     updated_at: new Date().toISOString(),
-  }
-  if (body.title !== undefined) updateData.title = body.title
-  if (body.content !== undefined) updateData.content = body.content
+  };
+  if (parsed.data.title !== undefined) updateData.title = parsed.data.title;
+  if (parsed.data.content !== undefined) updateData.content = parsed.data.content;
 
   const { data, error } = await supabase
-    .from('notes')
+    .from("notes")
     .update(updateData)
-    .eq('id', id)
-    .eq('user_id', user.id)
+    .eq("id", id)
+    .eq("user_id", user.id)
     .select()
-    .single()
+    .maybeSingle();
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
-
-  return NextResponse.json(data)
+  if (error) return serverError("note update", error);
+  if (!data) return notFound("Note not found");
+  return NextResponse.json(data);
 }
 
 export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authed = await getAuthedClient(request)
-  if (!authed) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-  const { supabase, user } = authed
+  const authed = await getAuthedClient(request);
+  if (!authed) return unauthorized();
+  const { supabase, user } = authed;
+  const { id } = await params;
 
-  const { id } = await params
-
-  const { error } = await supabase
-    .from('notes')
+  const { data, error } = await supabase
+    .from("notes")
     .delete()
-    .eq('id', id)
-    .eq('user_id', user.id)
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .select("id");
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
-
-  return NextResponse.json({ success: true })
+  if (error) return serverError("note delete", error);
+  if (!data || data.length === 0) return notFound("Note not found");
+  return NextResponse.json({ success: true });
 }

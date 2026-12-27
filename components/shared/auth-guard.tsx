@@ -12,9 +12,16 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
+    const loginUrl = () => {
+      const next = window.location.pathname + window.location.search;
+      return next && next !== "/dashboard"
+        ? `/login?next=${encodeURIComponent(next)}`
+        : "/login";
+    };
+
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
-        router.replace("/login");
+        router.replace(loginUrl());
         return;
       }
       setUser(session.user);
@@ -24,7 +31,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     const { data: listener } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         if (!session) {
-          router.replace("/login");
+          router.replace(loginUrl());
         } else {
           setUser(session.user);
         }

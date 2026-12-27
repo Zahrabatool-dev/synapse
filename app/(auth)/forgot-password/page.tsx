@@ -2,42 +2,64 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { Loader2, ArrowLeft, MailCheck } from "lucide-react";
+
 import { supabase } from "@/lib/supabase";
+import { friendlyAuthError } from "@/lib/auth-errors";
+import {
+  forgotPasswordSchema,
+  type ForgotPasswordFormValues,
+} from "@/lib/validations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { toast } from "sonner";
-import { Loader2, ArrowLeft } from "lucide-react";
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ForgotPasswordFormValues>({
+    resolver: zodResolver(forgotPasswordSchema),
+  });
+
+  async function onSubmit(values: ForgotPasswordFormValues) {
     setIsLoading(true);
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { error } = await supabase.auth.resetPasswordForEmail(values.email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
 
     setIsLoading(false);
 
-    if (error) {
-      toast.error(error.message);
+    // Rate limiting is safe to surface. Everything else stays neutral so
+    // this page never reveals whether an account exists for an email.
+    if (error && (error.status === 429 || error.message.toLowerCase().includes("rate limit"))) {
+      toast.error(friendlyAuthError(error));
       return;
     }
-    setSent(true);
+
+    setSentTo(values.email);
   }
 
-  if (sent) {
+  if (sentTo) {
     return (
       <div className="text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+          <MailCheck className="h-6 w-6 text-primary" />
+        </div>
         <h1 className="text-2xl font-medium tracking-tight text-foreground">
           Check your email
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          We&apos;ve sent a password reset link to <strong>{email}</strong>.
+          If an account exists for <strong>{sentTo}</strong>, a password
+          reset link is on its way. It can take a minute to arrive, and it
+          is worth checking the spam folder too.
         </p>
         <Link href="/login" className="mt-6 inline-block text-sm text-primary hover:underline">
           Back to login
@@ -60,10 +82,10 @@ export default function ForgotPasswordPage() {
         Reset your password
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Enter your email and we&apos;ll send you a reset link.
+        Enter your email and we will send you a reset link.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4" noValidate>
         <div className="space-y-1.5">
           <label htmlFor="email" className="text-sm font-medium text-foreground">
             Email
@@ -71,11 +93,13 @@ export default function ForgotPasswordPage() {
           <Input
             id="email"
             type="email"
-            required
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@gmail.com"
+            autoComplete="email"
+            {...register("email")}
           />
+          {errors.email && (
+            <p className="text-xs text-destructive">{errors.email.message}</p>
+          )}
         </div>
 
         <Button type="submit" className="w-full" size="lg" disabled={isLoading}>

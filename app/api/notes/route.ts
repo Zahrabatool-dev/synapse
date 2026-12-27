@@ -1,64 +1,79 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import {
+  getAuthedClient,
+  unauthorized,
+  badRequest,
+  serverError,
+  parseJsonBody,
+} from "@/lib/api-helpers";
+
+/** Cap note bodies so one note cannot grow without bound. */
+export const MAX_NOTE_CONTENT_CHARS = 500_000;
+
+const createNoteSchema = z.object({
+  title: z.string().trim().min(1).max(200).optional(),
+  content: z
+    .unknown()
+    .nullable()
+    .optional()
+    .refine(
+      (value) =>
+        value === undefined ||
+        value === null ||
+        (typeof value === "object" &&
+          JSON.stringify(value).length <= MAX_NOTE_CONTENT_CHARS),
+      { message: "Note content is too large" }
+    ),
+});
 
 export async function GET(request: NextRequest) {
-  const authHeader = request.headers.get('Authorization')
-  const token = authHeader?.replace('Bearer ', '')
+  const authed = await getAuthedClient(request);
+  if (!authed) return unauthorized();
+  const { supabase, user } = authed;
 
-  if (!token) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
-  const supabase = createSupabaseServerClient(token)
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token)
-
-  if (authError || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  // List views (dashboard, search, study, chat suggestions, link picker)
+  // currently use note content for previews and search, so content stays
+  // in the response for now. A hard cap keeps the payload bounded.
+  const rawLimit = Number(request.nextUrl.searchParams.get("limit") ?? 200);
+  const rawOffset = Number(request.nextUrl.searchParams.get("offset") ?? 0);
+  const limit = Number.isFinite(rawLimit)
+    ? Math.min(Math.max(Math.floor(rawLimit), 1), 200)
+    : 200;
+  const offset = Number.isFinite(rawOffset)
+    ? Math.max(Math.floor(rawOffset), 0)
+    : 0;
 
   const { data, error } = await supabase
-    .from('notes')
-    .select('*')
-    .eq('user_id', user.id)
-    .order('updated_at', { ascending: false })
+    .from("notes")
+    .select("id, user_id, title, content, created_at, updated_at")
+    .eq("user_id", user.id)
+    .order("updated_at", { ascending: false })
+    .range(offset, offset + limit - 1);
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
-
-  return NextResponse.json(data)
+  if (error) return serverError("notes list", error);
+  return NextResponse.json(data);
 }
 
 export async function POST(request: NextRequest) {
-  const authHeader = request.headers.get('Authorization')
-  const token = authHeader?.replace('Bearer ', '')
+  const authed = await getAuthedClient(request);
+  if (!authed) return unauthorized();
+  const { supabase, user } = authed;
 
-  if (!token) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
-  const supabase = createSupabaseServerClient(token)
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token)
-
-  if (authError || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
-  const body = await request.json()
+  const body = await parseJsonBody(request);
+  const parsed = createNoteSchema.safeParse(body);
+  if (!parsed.success) return badRequest("Invalid note data");
 
   const { data, error } = await supabase
-    .from('notes')
+    .from("notes")
     .insert({
       user_id: user.id,
-      title: body.title || 'Untitled',
-      content: body.content || null,
+      title: parsed.data.title || "Untitled",
+      content: parsed.data.content ?? null,
     })
     .select()
-    .single()
+    .single();
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
-
-  return NextResponse.json(data, { status: 201 })
+  if (error) return serverError("note create", error);
+  return NextResponse.json(data, { status: 201 });
 }
