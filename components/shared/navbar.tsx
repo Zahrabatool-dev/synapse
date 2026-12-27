@@ -16,6 +16,15 @@ const MOBILE_LINKS = [
 export function Navbar() {
   const [open, setOpen] = useState(false);
 
+  function scrollToFeatures(event: React.MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    setOpen(false);
+    document
+      .getElementById("features")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.history.replaceState(null, "", "/#features");
+  }
+
   useEffect(() => {
     if (!open) return;
 
@@ -45,12 +54,13 @@ export function Navbar() {
           >
             Try Demo
           </Link>
-          <Link
+          <a
             href="/#features"
+            onClick={scrollToFeatures}
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
           >
             Features
-          </Link>
+          </a>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -89,7 +99,11 @@ export function Navbar() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  onClick={() => setOpen(false)}
+                  onClick={
+                    link.href === "/#features"
+                      ? scrollToFeatures
+                      : () => setOpen(false)
+                  }
                   className="block rounded-xl px-3 py-2.5 text-base font-semibold text-foreground transition-colors hover:bg-accent-soft hover:text-primary"
                 >
                   {link.label}
