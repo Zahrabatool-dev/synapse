@@ -17,8 +17,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="max-w-lg">
           <Image
             src="/hero-illustration.webp"
-            alt="An open notebook with study notes, surrounded by sticky notes, a glowing lightbulb, a pencil and playful doodles on a light lavender background"
-            width={2288}
+            alt="An open notebook with study notes, surrounded by sticky notes, a glowing lightbulb, a pencil and playful doodles on a warm cream background"
+            width={2320}
             height={1088}
             className="hero-illustration-fade h-auto w-full"
           />

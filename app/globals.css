@@ -92,8 +92,8 @@
   --sticky-coral: #ffe3dc;
   --sticky-blue: #e1eefc;
   --sticky-pink: #fce4f1;
-  /* Very light lavender hero and auth background */
-  --hero-bg: #f6f1fe;
+  /* Warm cream hero and auth background, sampled from hero illustration edge */
+  --hero-bg: #fdf6eb;
   --radius: 0.75rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #26233a;
@@ -406,14 +406,13 @@
 
 
 /*
-  Hero illustration merge: white-background illustration on light lavender.
-  Multiply blending turns image white into the light lavender, and a wide
+  Hero illustration merge: cream-background illustration on matching warm
+  cream hero background (sampled edge colour #fdf6eb), and a wide
   feathered radial mask dissolves the outer margin and corners into
   the background, so no rectangle edge shows. The notebook and sticky
   notes in the middle stay fully opaque; only the image edges blur out.
 */
 .hero-illustration-fade {
-  mix-blend-mode: multiply;
   -webkit-mask-image: radial-gradient(ellipse 82% 88% at 50% 50%, #000 58%, rgba(0,0,0,0.85) 72%, rgba(0,0,0,0.45) 86%, transparent 99%);
   mask-image: radial-gradient(ellipse 82% 88% at 50% 50%, #000 58%, rgba(0,0,0,0.85) 72%, rgba(0,0,0,0.45) 86%, transparent 99%);
 }
