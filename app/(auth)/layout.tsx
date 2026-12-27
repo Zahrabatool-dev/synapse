@@ -6,7 +6,7 @@ import { StarDoodle } from "@/components/shared/doodles";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-[#efe3f7] p-10 lg:flex">
+      <div className="doodle-bg relative hidden flex-col justify-between overflow-hidden bg-hero-bg p-10 lg:flex">
         <Link href="/" className="flex items-center gap-2.5">
           <SynapseLogo size={34} />
           <span className="text-lg font-bold tracking-tight text-foreground">
@@ -17,8 +17,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="max-w-lg">
           <Image
             src="/hero-illustration.webp"
-            alt="An open notebook with study notes, surrounded by sticky notes, a glowing lightbulb, a pencil and playful doodles on a pale lavender background"
-            width={2320}
+            alt="An open notebook with study notes, surrounded by sticky notes, a glowing lightbulb, a pencil and playful doodles on a warm cream background"
+            width={2288}
             height={1088}
             className="hero-illustration-fade h-auto w-full"
           />
@@ -41,7 +41,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </p>
       </div>
 
-      <div className="flex flex-col items-center justify-center px-6 py-12">
+      <div className="doodle-bg flex flex-col items-center justify-center bg-[#fffdf8] px-6 py-12">
         <div className="w-full max-w-sm">
           <Link href="/" className="mb-8 flex items-center gap-2.5 lg:hidden">
             <SynapseLogo size={34} />

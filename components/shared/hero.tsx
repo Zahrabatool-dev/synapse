@@ -5,7 +5,7 @@ import { SquiggleDoodle, StarDoodle } from "@/components/shared/doodles";
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-border bg-[#efe3f7]">
+    <section className="doodle-bg relative overflow-hidden border-b border-border bg-hero-bg">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-16 sm:py-20 lg:grid-cols-2 lg:py-24">
         <div className="text-center lg:text-left">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-sticky-yellow px-3.5 py-1.5 text-xs font-semibold text-foreground">
@@ -50,8 +50,8 @@ export function Hero() {
         <div className="relative">
           <Image
             src="/hero-illustration.webp"
-            alt="An open notebook with study notes, surrounded by sticky notes, a glowing lightbulb, a pencil and playful doodles on a pale lavender background"
-            width={2320}
+            alt="An open notebook with study notes, surrounded by sticky notes, a glowing lightbulb, a pencil and playful doodles on a warm cream background"
+            width={2288}
             height={1088}
             priority
             className="hero-illustration-fade h-auto w-full"
