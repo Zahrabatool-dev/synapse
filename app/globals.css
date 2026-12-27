@@ -92,8 +92,8 @@
   --sticky-coral: #ffe3dc;
   --sticky-blue: #e1eefc;
   --sticky-pink: #fce4f1;
-  /* Warm cream hero and auth background, the pre-lavender landing feel */
-  --hero-bg: #fffbf2;
+  /* Very light lavender hero and auth background */
+  --hero-bg: #f6f1fe;
   --radius: 0.75rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #26233a;
@@ -406,8 +406,8 @@
 
 
 /*
-  Hero illustration merge: white-background illustration on warm cream.
-  Multiply blending turns image white into the cream, and a wide
+  Hero illustration merge: white-background illustration on light lavender.
+  Multiply blending turns image white into the light lavender, and a wide
   feathered radial mask dissolves the outer margin and corners into
   the background, so no rectangle edge shows. The notebook and sticky
   notes in the middle stay fully opaque; only the image edges blur out.

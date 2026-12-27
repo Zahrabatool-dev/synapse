@@ -50,7 +50,7 @@ export function Hero() {
         <div className="relative">
           <Image
             src="/hero-illustration.webp"
-            alt="An open notebook with study notes, surrounded by sticky notes, a glowing lightbulb, a pencil and playful doodles on a warm cream background"
+            alt="An open notebook with study notes, surrounded by sticky notes, a glowing lightbulb, a pencil and playful doodles on a light lavender background"
             width={2288}
             height={1088}
             priority
