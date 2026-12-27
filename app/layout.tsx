@@ -22,9 +22,34 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Synapse - Where your ideas connect",
+  metadataBase: new URL("https://synapse-theta-umber.vercel.app"),
+  title: {
+    default: "Synapse - Where your ideas connect",
+    template: "%s - Synapse",
+  },
   description:
     "Friendly AI notes that write, link and talk through your ideas with you.",
+  openGraph: {
+    title: "Synapse - Where your ideas connect",
+    description:
+      "Friendly AI notes that write, link and talk through your ideas with you.",
+    type: "website",
+    siteName: "Synapse",
+    url: "/",
+    images: [
+      {
+        url: "/hero-illustration.webp",
+        alt: "Synapse sticky notes illustration",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Synapse - Where your ideas connect",
+    description:
+      "Friendly AI notes that write, link and talk through your ideas with you.",
+    images: ["/hero-illustration.webp"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

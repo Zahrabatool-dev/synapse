@@ -11,6 +11,7 @@ import {
   Lightbulb,
   FileText,
   Loader2,
+  RotateCcw,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { PencilDoodle } from "@/components/shared/doodles";
@@ -122,40 +123,61 @@ const TEMPLATES: Template[] = [
 export default function TemplatesPage() {
   const router = useRouter();
   const [creatingId, setCreatingId] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<{
+    template: Template;
+    message: string;
+  } | null>(null);
 
   async function handleUseTemplate(template: Template) {
     setCreatingId(template.id);
+    setCreateError(null);
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
+      if (!session) {
+        router.replace("/login");
+        return;
+      }
 
-    if (!session) {
-      router.replace("/login");
-      return;
+      const res = await fetch("/api/notes", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          title: template.title,
+          content: template.content,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        const message =
+          data.error || "Could not create that note. Please try again.";
+        setCreateError({ template, message });
+        toast.error(message);
+        return;
+      }
+
+      const note = await res.json();
+      if (!note?.id) {
+        const message = "Could not create that note. Please try again.";
+        setCreateError({ template, message });
+        toast.error(message);
+        return;
+      }
+      router.push(`/notes/${note.id}`);
+    } catch {
+      const message =
+        "Could not create that note. Check your connection and try again.";
+      setCreateError({ template, message });
+      toast.error(message);
+    } finally {
+      setCreatingId(null);
     }
-
-    const res = await fetch("/api/notes", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`,
-      },
-      body: JSON.stringify({
-        title: template.title,
-        content: template.content,
-      }),
-    });
-
-    setCreatingId(null);
-
-    if (!res.ok) {
-      toast.error("Couldn't create note. Try again.");
-      return;
-    }
-
-    const note = await res.json();
-    router.push(`/notes/${note.id}`);
   }
 
   return (
@@ -171,6 +193,22 @@ export default function TemplatesPage() {
           </p>
         </div>
       </div>
+
+      {createError && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sticky-coral px-5 py-4">
+          <p className="text-sm font-semibold text-foreground">
+            {createError.message}
+          </p>
+          <button
+            onClick={() => void handleUseTemplate(createError.template)}
+            disabled={creatingId !== null}
+            className="flex items-center gap-2 rounded-xl btn-glossy px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
+          >
+            <RotateCcw className="h-4 w-4" />
+            Retry {createError.template.title}
+          </button>
+        </div>
+      )}
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TEMPLATES.map((template, i) => {

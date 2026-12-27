@@ -12,9 +12,11 @@ interface StudyCardProps {
 export function StudyCard({ card, flipped, onFlip }: StudyCardProps) {
   return (
     <button
+      type="button"
       onClick={onFlip}
       className="group w-full [perspective:1600px]"
-      aria-label="Flip card"
+      aria-label={flipped ? "Show question" : "Reveal answer"}
+      aria-pressed={flipped}
     >
       <div
         className={`relative h-72 w-full transition-transform duration-500 [transform-style:preserve-3d] sm:h-80 ${

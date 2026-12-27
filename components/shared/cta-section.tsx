@@ -21,7 +21,7 @@ export function CtaSection() {
               you within minutes.
             </p>
             <div className="mt-8 flex justify-center">
-              <Button size="lg" asChild className="h-11 px-6 text-base font-bold">
+              <Button size="lg" asChild className="btn-glossy h-11 px-6 text-base font-bold">
                 <Link href="/signup">Create your first note</Link>
               </Button>
             </div>

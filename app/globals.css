@@ -52,6 +52,7 @@
   --color-sticky-coral: var(--sticky-coral);
   --color-sticky-blue: var(--sticky-blue);
   --color-sticky-pink: var(--sticky-pink);
+  --color-hero-bg: var(--hero-bg);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -92,6 +93,8 @@
   --sticky-coral: #ffe3dc;
   --sticky-blue: #e1eefc;
   --sticky-pink: #fce4f1;
+  /* Sampled dominant edge color of public/hero-illustration.webp */
+  --hero-bg: #efe3f7;
   --radius: 0.75rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #26233a;
@@ -131,7 +134,7 @@
 }
 .tiptap p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
-  color: var(--muted-foreground);
+  color: #453f5c;
   float: left;
   height: 0;
   pointer-events: none;
@@ -299,4 +302,135 @@
   .sticky-card { transition: none; }
   .sticky-card:hover { transform: none; }
   html { scroll-behavior: auto; }
+}
+
+/* Readable placeholder text everywhere, including search pills */
+::placeholder {
+  color: #453f5c;
+  opacity: 1;
+}
+
+/*
+  Glossy primary button: violet gradient with a top sheen, inner highlight,
+  a soft lift and shine sweep on hover, and a pressed feel on active.
+  Apply the btn-glossy class to any primary call to action, including
+  custom links that are not the shared Button component.
+*/
+.btn-glossy {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #ffffff;
+  font-weight: 700;
+  background-color: var(--primary);
+  background-image: linear-gradient(
+    180deg,
+    #8b4dff 0%,
+    #7433e0 48%,
+    #5f21c4 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 5px rgba(38, 10, 90, 0.35),
+    0 6px 16px -6px rgba(108, 43, 217, 0.55);
+  text-shadow: 0 1px 1px rgba(38, 10, 90, 0.35);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+/* Top glass highlight, painted above the gradient and below the label */
+.btn-glossy::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 52% 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.38),
+    rgba(255, 255, 255, 0.04)
+  );
+  pointer-events: none;
+}
+/* Shine sweep that crosses the button on hover */
+.btn-glossy::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 45%;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 650ms ease;
+  pointer-events: none;
+}
+.btn-glossy:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 5px rgba(38, 10, 90, 0.35),
+    0 10px 22px -8px rgba(108, 43, 217, 0.65);
+}
+.btn-glossy:hover::after {
+  transform: translateX(320%) skewX(-18deg);
+}
+.btn-glossy:active {
+  transform: translateY(1px);
+  filter: brightness(0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 2px 6px rgba(38, 10, 90, 0.4),
+    0 3px 8px -4px rgba(108, 43, 217, 0.55);
+}
+.btn-glossy:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 5px rgba(38, 10, 90, 0.35),
+    0 0 0 4px rgba(108, 43, 217, 0.25);
+}
+.btn-glossy:disabled,
+.btn-glossy[aria-disabled="true"] {
+  transform: none;
+  filter: none;
+}
+
+/*
+  Hero illustration merge: the section behind the image uses the sampled
+  edge color #efe3f7, and the image edges fade softly into it so no
+  rectangle edge shows at any width.
+*/
+.hero-illustration-fade {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-composite: intersect;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-glossy,
+  .btn-glossy::after {
+    transition: none;
+  }
+  .btn-glossy:hover,
+  .btn-glossy:active {
+    transform: none;
+  }
+  .btn-glossy:hover::after {
+    transform: translateX(-160%) skewX(-18deg);
+  }
 }

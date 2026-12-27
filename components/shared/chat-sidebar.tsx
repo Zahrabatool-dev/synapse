@@ -28,6 +28,8 @@ interface ChatSidebarProps {
   onNew: () => void;
   onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
+  error?: string | null;
+  onRetry?: () => void;
 }
 
 export function ChatSidebar({
@@ -37,6 +39,8 @@ export function ChatSidebar({
   onNew,
   onRename,
   onDelete,
+  error,
+  onRetry,
 }: ChatSidebarProps) {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [titleValue, setTitleValue] = useState("");
@@ -61,12 +65,27 @@ export function ChatSidebar({
       <div className="p-3">
         <button
           onClick={onNew}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
+          className="flex w-full items-center justify-center gap-2 rounded-xl btn-glossy px-3 py-2.5 text-sm font-bold text-white"
         >
           <Plus className="h-4 w-4" />
           New chat
         </button>
       </div>
+
+      {error && (
+        <div className="mx-3 mb-2 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-xs text-destructive">
+          <p>{error}</p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-2 rounded-full border border-destructive/40 bg-background px-2.5 py-1 font-semibold transition hover:bg-destructive/10"
+            >
+              Try again
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
         {conversations.map((conv) => (
@@ -123,7 +142,7 @@ export function ChatSidebar({
           </div>
         ))}
 
-        {conversations.length === 0 && (
+        {conversations.length === 0 && !error && (
           <div className="flex flex-col items-center px-2.5 py-8 text-center">
             <ChatDoodle className="mb-3 h-16 w-16 text-primary" />
             <p className="text-sm font-semibold text-foreground">No conversations yet</p>

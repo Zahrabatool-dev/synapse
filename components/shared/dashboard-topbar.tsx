@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ProfileAvatar } from "@/components/shared/profile-avatar";
 import { supabase } from "@/lib/supabase";
 import type { User } from "@supabase/supabase-js";
 
@@ -27,29 +27,23 @@ export function DashboardTopbar() {
     router.push("/login");
   }
 
-  const initials =
-    user?.user_metadata?.full_name
-      ?.split(" ")
-      .map((n: string) => n[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase() ?? user?.email?.[0]?.toUpperCase() ?? "U";
-
   return (
     
       <header className="flex h-16 items-center justify-between border-b border-border bg-background px-6">
       <div className="flex items-center gap-3">
         <MobileNav />
         <button
+          type="button"
+          aria-label="Search notes"
           onClick={() => {
             const event = new KeyboardEvent("keydown", { key: "k", metaKey: true });
             window.dispatchEvent(event);
           }}
-          className="flex w-48 items-center gap-2.5 rounded-full border border-border bg-sticky-yellow/60 px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 sm:w-72"
+          className="flex w-48 items-center gap-2.5 rounded-full border border-border bg-sticky-yellow/60 px-3.5 py-2 text-sm font-semibold text-[#453f5c] transition-colors hover:border-primary/40 sm:w-72"
         >
           <Search className="h-3.5 w-3.5" />
           Search notes...
-          <kbd className="ml-auto rounded border border-border bg-background px-1.5 py-0.5 font-mono text-xs">
+          <kbd className="ml-auto rounded border border-border bg-background px-1.5 py-0.5 font-mono text-xs font-semibold text-[#453f5c]">
             ⌘K
           </kbd>
         </button>
@@ -57,12 +51,12 @@ export function DashboardTopbar() {
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button className="rounded-full transition-opacity hover:opacity-80" aria-label="Account menu">
-            <Avatar className="h-8 w-8">
-              <AvatarFallback className="bg-sticky-purple text-xs font-bold text-primary">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+          <button
+            type="button"
+            className="rounded-full transition-transform hover:scale-105"
+            aria-label="Account menu"
+          >
+            <ProfileAvatar size={36} />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

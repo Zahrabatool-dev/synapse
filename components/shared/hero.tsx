@@ -5,7 +5,7 @@ import { SquiggleDoodle, StarDoodle } from "@/components/shared/doodles";
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-border bg-background">
+    <section className="relative overflow-hidden border-b border-border bg-[#efe3f7]">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-16 sm:py-20 lg:grid-cols-2 lg:py-24">
         <div className="text-center lg:text-left">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-sticky-yellow px-3.5 py-1.5 text-xs font-semibold text-foreground">
@@ -29,7 +29,7 @@ export function Hero() {
           </p>
 
           <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <Button size="lg" asChild className="h-11 px-6 text-base font-bold">
+            <Button size="lg" asChild className="btn-glossy h-11 px-6 text-base font-bold">
               <Link href="/signup">Start writing smarter</Link>
             </Button>
             <Button
@@ -50,11 +50,11 @@ export function Hero() {
         <div className="relative">
           <Image
             src="/hero-illustration.webp"
-            alt="An open notebook surrounded by sticky notes, a lightbulb, a pencil and playful doodles"
-            width={2288}
+            alt="An open notebook with study notes, surrounded by sticky notes, a glowing lightbulb, a pencil and playful doodles on a pale lavender background"
+            width={2320}
             height={1088}
             priority
-            className="h-auto w-full"
+            className="hero-illustration-fade h-auto w-full"
           />
         </div>
       </div>

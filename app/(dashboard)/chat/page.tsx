@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { ChatDoodle } from "@/components/shared/doodles";
 import { useChat } from "@/lib/hooks/use-chat";
 import { useConversations } from "@/lib/hooks/use-conversations";
@@ -14,23 +15,24 @@ export default function ChatPage() {
   const {
     conversations,
     loading: loadingConversations,
+    error: conversationsError,
     createConversation,
     renameConversation,
     deleteConversation,
     refetch,
   } = useConversations();
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const { messages, isThinking, isLoadingHistory, sendMessage } = useChat(activeId);
+  const [selectedId, setActiveId] = useState<string | null>(null);
+  // Default to the most recent conversation until the user picks one.
+  const activeId =
+    selectedId && conversations.some((c) => c.id === selectedId)
+      ? selectedId
+      : (conversations[0]?.id ?? null);
+  const { messages, isThinking, isLoadingHistory, historyError, retryHistory, sendMessage, retryMessage } =
+    useChat(activeId);
   const { notes } = useNotes();
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (!loadingConversations && conversations.length > 0 && !activeId) {
-      setActiveId(conversations[0].id);
-    }
-  }, [loadingConversations, conversations, activeId]);
 
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -39,6 +41,7 @@ export default function ChatPage() {
   async function handleNewChat() {
     const conv = await createConversation();
     if (conv) setActiveId(conv.id);
+    else toast.error("We could not start a new chat. Please try again.");
   }
 
   async function handleSubmit(text: string) {
@@ -48,7 +51,10 @@ export default function ChatPage() {
     let conversationId = activeId;
     if (!conversationId) {
       const conv = await createConversation();
-      if (!conv) return;
+      if (!conv) {
+        toast.error("We could not start a new chat. Your message is still in the box below.");
+        return;
+      }
       conversationId = conv.id;
       setActiveId(conv.id);
     }
@@ -59,8 +65,12 @@ export default function ChatPage() {
     refetch();
   }
 
-  function handleDelete(id: string) {
-    deleteConversation(id);
+  async function handleDelete(id: string) {
+    const deleted = await deleteConversation(id);
+    if (!deleted) {
+      toast.error("We could not delete that chat. Please try again.");
+      return;
+    }
     if (activeId === id) {
       const remaining = conversations.filter((c) => c.id !== id);
       setActiveId(remaining[0]?.id ?? null);
@@ -86,12 +96,28 @@ export default function ChatPage() {
         onNew={handleNewChat}
         onRename={renameConversation}
         onDelete={handleDelete}
+        error={conversationsError}
+        onRetry={refetch}
       />
 
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6">
         {isLoadingHistory ? (
           <div className="flex flex-1 items-center justify-center">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          </div>
+        ) : historyError && messages.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+            <h1 className="text-xl font-bold tracking-tight text-foreground">
+              This conversation did not load
+            </h1>
+            <p className="mt-2 max-w-sm text-sm text-muted-foreground">{historyError}</p>
+            <button
+              type="button"
+              onClick={retryHistory}
+              className="mt-5 rounded-xl btn-glossy px-5 py-2.5 text-sm font-bold text-white"
+            >
+              Try again
+            </button>
           </div>
         ) : messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
@@ -121,7 +147,7 @@ export default function ChatPage() {
         ) : (
           <div className="flex-1 space-y-5 overflow-y-auto py-6">
             {messages.map((msg, i) => (
-              <ChatMessage key={i} message={msg} />
+              <ChatMessage key={msg.id ?? i} message={msg} onRetry={retryMessage} />
             ))}
             {isThinking && <TypingIndicator />}
             <div ref={scrollRef} />
@@ -152,7 +178,7 @@ export default function ChatPage() {
               onClick={() => handleSubmit(input)}
               disabled={!input.trim() || isThinking}
               aria-label="Send message"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full btn-glossy text-primary-foreground disabled:opacity-40"
             >
               <ArrowUp className="h-4 w-4" />
             </button>

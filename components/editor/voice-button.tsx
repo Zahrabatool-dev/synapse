@@ -1,35 +1,55 @@
 "use client";
 
 import { useState } from "react";
-import { Mic, Square, Sparkles, Loader2, X } from "lucide-react";
+import { Mic, MicOff, Square, Sparkles, Loader2, X } from "lucide-react";
 import type { Editor } from "@tiptap/core";
 import { useVoiceRecorder } from "@/lib/hooks/use-voice-recorder";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 
 export function VoiceButton({ editor }: { editor: Editor | null }) {
-  const { isRecording, interimText, isSupported, startRecording, stopRecording } =
-    useVoiceRecorder();
+  const {
+    isRecording,
+    interimText,
+    isSupported,
+    error: voiceError,
+    clearError,
+    startRecording,
+    stopRecording,
+  } = useVoiceRecorder();
   const [lastTranscript, setLastTranscript] = useState("");
   const [isCleaningUp, setIsCleaningUp] = useState(false);
   const [showPrimer, setShowPrimer] = useState(false);
   const [hasAskedBefore, setHasAskedBefore] = useState(false);
+  const [showUnsupported, setShowUnsupported] = useState(false);
 
-  if (!isSupported) return null;
-
- async function beginRecording() {
+  async function beginRecording() {
     if (!editor) return;
     setLastTranscript("");
+    clearError();
     const {
       data: { user },
     } = await supabase.auth.getUser();
     const lang = user?.user_metadata?.voice_lang || "en-US";
-    startRecording((finalText) => {
-      setLastTranscript(finalText);
-    }, lang);
+    startRecording(
+      (finalText) => {
+        setLastTranscript(finalText);
+      },
+      lang,
+      (recognitionError) => {
+        toast.error(recognitionError.message);
+      }
+    );
   }
 
   function handleToggle() {
+    if (!isSupported) {
+      setShowUnsupported((shown) => !shown);
+      toast.error(
+        "Voice typing is not supported in this browser. Please try Chrome or Edge."
+      );
+      return;
+    }
     if (isRecording) {
       stopRecording();
       return;
@@ -40,13 +60,13 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
       return;
     }
 
-    beginRecording();
+    void beginRecording();
   }
 
   function confirmPrimer() {
     setShowPrimer(false);
     setHasAskedBefore(true);
-    beginRecording();
+    void beginRecording();
   }
 
   function insertTranscript() {
@@ -64,6 +84,7 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
     } = await supabase.auth.getSession();
     if (!session) {
       setIsCleaningUp(false);
+      toast.error("You appear to be signed out, so cleanup is unavailable.");
       return;
     }
 
@@ -84,7 +105,7 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
       setLastTranscript("");
       toast.success("Cleaned up and added");
     } catch {
-      toast.error("Couldn't clean up, inserting as-is.");
+      toast.error("Could not clean up, inserting as-is.");
       insertTranscript();
     } finally {
       setIsCleaningUp(false);
@@ -100,18 +121,53 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
             ? "bg-sticky-coral text-destructive"
             : "text-muted-foreground hover:bg-sticky-teal hover:text-foreground"
         }`}
-        title={isRecording ? "Stop recording" : "Record voice note"}
-        aria-label={isRecording ? "Stop recording" : "Record voice note"}
+        title={
+          !isSupported
+            ? "Voice typing is not supported in this browser"
+            : isRecording
+              ? "Stop recording"
+              : "Record voice note"
+        }
+        aria-label={
+          !isSupported
+            ? "Voice typing is not supported in this browser"
+            : isRecording
+              ? "Stop recording"
+              : "Record voice note"
+        }
       >
         {isRecording ? (
           <div className="relative flex h-3.5 w-3.5 items-center justify-center">
             <span className="absolute h-3.5 w-3.5 animate-ping rounded-full bg-destructive/50" />
             <Square className="h-3 w-3 fill-current" />
           </div>
-        ) : (
+        ) : isSupported ? (
           <Mic className="h-4 w-4" />
+        ) : (
+          <MicOff className="h-4 w-4" />
         )}
       </button>
+
+      {showUnsupported && !isSupported && (
+        <div className="absolute left-0 top-10 z-20 w-72 rounded-2xl border border-black/5 bg-background p-4 shadow-lg">
+          <div className="flex items-start justify-between gap-2">
+            <h4 className="text-sm font-semibold text-foreground">
+              Voice typing is not available here
+            </h4>
+            <button
+              onClick={() => setShowUnsupported(false)}
+              aria-label="Close"
+              className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            This browser does not support speech recognition. Please open
+            Synapse in Chrome or Edge to use voice typing.
+          </p>
+        </div>
+      )}
 
       {showPrimer && (
         <div className="absolute left-0 top-10 z-20 w-72 rounded-2xl border border-black/5 bg-background p-4 shadow-lg">
@@ -131,20 +187,75 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
             Speak your note
           </h4>
           <p className="mt-1 text-xs text-muted-foreground">
-            Synapse will transcribe what you say in real time. Your browser
-            will ask for microphone access next. This stays on your device
-            until you choose to add it to the note.
+            Your browser turns your speech into text and will ask for
+            microphone access next. Please note this honestly: in Chrome,
+            your audio is sent to Google&apos;s speech service for
+            transcription. It is not processed only on your device.
+            Synapse itself only receives the text, and only saves it if you
+            choose to add it to the note. If you choose Clean up with AI,
+            that text is also sent to Google Gemini.
           </p>
           <button
             onClick={confirmPrimer}
-            className="mt-3 w-full rounded-xl bg-primary py-2 text-xs font-bold text-white hover:opacity-90"
+            className="mt-3 w-full rounded-xl btn-glossy py-2 text-xs font-bold text-white"
           >
             Continue
           </button>
         </div>
       )}
 
-      {(isRecording || lastTranscript) && (
+      {voiceError && !isRecording && (
+        <div
+          role="alert"
+          className="absolute left-0 top-10 z-20 w-80 rounded-2xl border border-black/5 bg-sticky-coral p-3 shadow-lg"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-sm font-medium text-foreground">
+              {voiceError.message}
+            </p>
+            <button
+              onClick={clearError}
+              aria-label="Dismiss voice error"
+              className="shrink-0 rounded-full p-1 text-muted-foreground hover:bg-white/60 hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          {lastTranscript && (
+            <>
+              <p className="mt-2 text-xs text-muted-foreground">
+                The words heard so far are kept here, so you can still add
+                them to the note.
+              </p>
+              <p className="mt-2 rounded-xl bg-background p-2 text-sm text-foreground">
+                {lastTranscript}
+              </p>
+              <div className="mt-2 flex gap-2">
+                <button
+                  onClick={() => void cleanUpWithAI()}
+                  disabled={isCleaningUp}
+                  className="flex items-center gap-1.5 rounded-lg btn-glossy px-2.5 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+                >
+                  {isCleaningUp ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-3 w-3" />
+                  )}
+                  Clean up with AI
+                </button>
+                <button
+                  onClick={insertTranscript}
+                  className="rounded-lg border border-black/5 bg-background px-2.5 py-1.5 text-xs font-bold text-foreground shadow-sm hover:bg-muted"
+                >
+                  Insert as-is
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {(isRecording || lastTranscript) && !voiceError && (
         <div className="absolute left-0 top-10 z-20 w-80 rounded-2xl border border-black/5 bg-background p-3 shadow-lg">
           <p className="min-h-[3em] text-sm text-foreground">
             {lastTranscript}
@@ -156,9 +267,9 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
           {!isRecording && lastTranscript && (
             <div className="mt-2 flex gap-2">
               <button
-                onClick={cleanUpWithAI}
+                onClick={() => void cleanUpWithAI()}
                 disabled={isCleaningUp}
-                className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+                className="flex items-center gap-1.5 rounded-lg btn-glossy px-2.5 py-1.5 text-xs font-bold text-white disabled:opacity-60"
               >
                 {isCleaningUp ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -177,6 +288,7 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
           )}
         </div>
       )}
+
     </div>
   );
 }

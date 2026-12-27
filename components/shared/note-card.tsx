@@ -99,11 +99,18 @@ export function NoteCard({ note, onDeleted, onRenamed }: NoteCardProps) {
     const authHeader = await getAuthHeader();
     if (!authHeader) return;
 
-    const res = await fetch(`/api/notes/${note.id}`, {
+    let res: Response;
+    try {
+      res = await fetch(`/api/notes/${note.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", ...authHeader },
       body: JSON.stringify({ title: trimmed }),
-    });
+      });
+    } catch {
+      setTitleValue(note.title);
+      toast.error("Couldn't rename note. Check your connection and try again.");
+      return;
+    }
 
     if (res.ok) {
       onRenamed(note.id, trimmed);
@@ -122,10 +129,17 @@ export function NoteCard({ note, onDeleted, onRenamed }: NoteCardProps) {
       return;
     }
 
-    const res = await fetch(`/api/notes/${note.id}`, {
-      method: "DELETE",
-      headers: authHeader,
-    });
+    let res: Response;
+    try {
+      res = await fetch(`/api/notes/${note.id}`, {
+        method: "DELETE",
+        headers: authHeader,
+      });
+    } catch {
+      setIsDeleting(false);
+      toast.error("Couldn't delete note. Check your connection and try again.");
+      return;
+    }
 
     if (res.ok) {
       onDeleted(note.id);

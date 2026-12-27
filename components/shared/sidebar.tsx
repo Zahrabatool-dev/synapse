@@ -13,6 +13,7 @@ import {
   PlusCircle,
 } from "lucide-react";
 import { SynapseLogo } from "@/components/shared/logo";
+import { ProfileAvatar } from "@/components/shared/profile-avatar";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Notes", icon: FileText },
@@ -39,7 +40,7 @@ export function Sidebar() {
       <div className="px-3">
         <Link
           href="/notes/new"
-          className="flex items-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-bold shadow-sm text-primary-foreground transition-opacity hover:opacity-90"
+          className="btn-glossy flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold"
         >
           <PlusCircle className="h-4 w-4" />
           New note
@@ -66,7 +67,22 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="border-t border-border px-3 py-3">
+      <div className="space-y-1 border-t border-border px-3 py-3">
+        <Link
+          href="/settings"
+          className="flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-accent-soft/50"
+          aria-label="Your profile and avatar settings"
+        >
+          <ProfileAvatar size={34} />
+          <span className="min-w-0">
+            <span className="block text-sm font-bold text-foreground">
+              Your profile
+            </span>
+            <span className="block text-xs font-medium text-muted-foreground">
+              Avatar and account
+            </span>
+          </span>
+        </Link>
         <Link
           href="/settings"
           className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${

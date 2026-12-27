@@ -1,106 +1,148 @@
-# AI Notes
+# Synapse
 
-An AI-powered note-taking app built with Next.js, combining a distraction-free rich-text editor, a visual knowledge graph (Obsidian-style), and AI features like chat-with-your-notes, flashcard generation, and voice-to-note transcription.
+Friendly AI notes that write, link and talk through your ideas with you.
+Synapse is a note-taking app with a light sticky-note design: white
+surfaces, a violet primary color, colorful sticky-note cards and original
+doodle illustrations. It is light theme only, by design. There is no dark
+theme and no note sharing or collaboration.
 
 **Live demo:** [https://synapse-theta-umber.vercel.app/](https://synapse-theta-umber.vercel.app/)
 
 ## Features
 
-- **Rich Text Editor**: Tiptap-based editor for writing and formatting notes
-- **Knowledge Graph View**: Visualize connections between notes as an interactive node graph (React Flow)
-- **AI Chat**: Ask questions and get answers grounded in your own notes
-- **AI Flashcards**: Auto-generate flashcards from note content for studying
-- **Voice-to-Note**: Record audio, transcribe it, clean it up with AI, and insert it directly into a note
-- **Full-Text Search**: Instantly search across all note titles and content
-- **Authentication**: Email/password auth with a complete forgot-password / reset-password flow (Supabase)
-- **Friendly light design**: White surfaces, violet primary, colorful sticky-note cards and original doodle illustrations
-- **Responsive Dashboard**: Sidebar navigation across Notes, Graph, Chat, Study, Templates, Search, and Settings
+- **Rich text editor**: Tiptap-based editor with headings, lists, tasks,
+  code blocks, slash commands, links between notes and private image
+  uploads (stored in a private Supabase Storage bucket)
+- **Knowledge graph**: See how your notes connect as an interactive node
+  graph (React Flow)
+- **AI chat**: Ask questions and get answers grounded in your own notes,
+  with source notes linked under each reply and formatted Markdown answers
+- **AI flashcards**: Generate flashcards from a note and study them
+- **Voice-to-note**: Dictate in the editor using your browser speech
+  recognition, with an AI cleanup step, in the language you pick in Settings
+- **Templates**: Start a note from a ready-made template
+- **Search**: Search note titles and content, with matched words
+  highlighted and title matches ranked first
+- **Settings**: Profile name, a doodle avatar picker, AI response style,
+  voice input language, change password, export all notes as Markdown or
+  JSON, and delete-my-data (notes, links, flashcards, chats and images)
+- **Authentication**: Email and password auth with email confirmation and
+  a forgot-password / reset-password flow (Supabase Auth)
+- **Responsive dashboard**: Sidebar navigation across Dashboard, Notes,
+  Graph, Chat, Study, Templates, Search and Settings, plus a command
+  palette
 
-## Tech Stack
+## Tech stack
 
 **Frontend**
-- [Next.js](https://nextjs.org/) (App Router) + TypeScript
-- [Tailwind CSS](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) (New York style, Slate base)
-- [Zustand](https://github.com/pmndrs/zustand): state management
-- [TanStack Query](https://tanstack.com/query) + [Axios](https://axios-http.com/): data fetching & caching
-- [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/): form handling & validation
-- [Tiptap](https://tiptap.dev/): rich text editor
-- [React Flow](https://reactflow.dev/): graph visualization
-- [Framer Motion](https://www.framer.com/motion/): animations
-- [next-themes](https://github.com/pacocoursey/next-themes): forced light theme
-- [Sonner](https://sonner.emilkowal.ski/): toast notifications
-- [Lucide](https://lucide.dev/): icons
 
-**Backend / Services**
-- [Supabase](https://supabase.com/): authentication & database
-- Next.js API routes (`app/api/ai/*`): server-side proxy for AI calls (chat, flashcards, voice cleanup)
+- [Next.js](https://nextjs.org/) 16 (App Router) + React 19 + TypeScript
+- [Tailwind CSS](https://tailwindcss.com/) v4, with the design tokens in
+  `app/globals.css`
+- UI primitives in `components/ui/` (Radix based, shadcn-style components
+  kept in the repo; the shadcn CLI package is not a dependency)
+- [Tiptap](https://tiptap.dev/) rich text editor, with
+  [tippy.js](https://atomiks.github.io/tippy.js/) popups for slash commands
+  and note links
+- [React Flow](https://reactflow.dev/) graph visualization
+- [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/)
+  for the auth forms and validation
+- [Framer Motion](https://www.framer.com/motion/) for landing page reveals
+- [Sonner](https://sonner.emilkowal.ski/) toast notifications,
+  [cmdk](https://cmdk.paco.me/) command palette,
+  [Lucide](https://lucide.dev/) icons
 
-## Project Structure
+Data fetching is plain `fetch` plus the Supabase client, with small hooks
+in `lib/hooks/`. There is no global state or query-cache library.
+
+**Backend / services**
+
+- [Supabase](https://supabase.com/): authentication, Postgres database and
+  private image storage, protected by row level security policies
+  (`supabase/migrations/`)
+- Next.js API routes (`app/api/`) as the server-side layer for notes,
+  graph data and AI calls, so API keys are never exposed to the browser
+- [Google Gemini](https://ai.google.dev/) for chat, flashcards and voice
+  cleanup, called only from the server
+
+## Project structure
 
 ```
-ai-notes-frontend/
+synapse/
 ├── app/
-│   ├── (auth)/
-│   │   ├── login/
-│   │   ├── signup/
-│   │   ├── forgot-password/
-│   │   └── reset-password/
-│   ├── (dashboard)/
-│   │   ├── dashboard/
-│   │   ├── notes/[id]/
-│   │   ├── graph/
-│   │   ├── chat/
-│   │   ├── study/
-│   │   ├── templates/
-│   │   ├── search/
-│   │   └── settings/
-│   ├── api/
-│   │   └── ai/
-│   │       ├── chat/
-│   │       ├── flashcards/
-│   │       └── voice-cleanup/
-│   ├── not-found.tsx
-│   ├── error.tsx
-│   └── globals.css
+│   ├── (auth)/          login, signup, forgot/reset password
+│   ├── (dashboard)/     dashboard, notes, graph, chat, study,
+│   │                    templates, search, settings
+│   ├── api/             notes, graph and AI routes (server-side)
+│   ├── auth/callback/   email confirmation landing page
+│   ├── privacy/  terms/
+│   ├── layout.tsx       root layout, metadata and social cards
+│   ├── icon.svg         favicon (purple sticky note with a lightbulb)
+│   └── globals.css      Tailwind v4 theme and sticky-note palette
 ├── components/
-│   ├── editor/
-│   ├── graph/
-│   ├── ai/
-│   ├── shared/
-│   └── ui/            # shadcn components
+│   ├── editor/          Tiptap extensions and editor controls
+│   ├── graph/           knowledge graph pieces
+│   ├── shared/          navbar, sidebar, chat, doodles, avatar, logo
+│   └── ui/              Radix based UI primitives
 ├── lib/
-│   ├── hooks/
-│   ├── supabase.ts
-│   └── note-text.ts
-└── tailwind.config.ts
+│   ├── hooks/           notes, chat, conversations, flashcards, graph
+│   ├── avatar.ts        avatar choices and storage
+│   ├── metadata.ts      page title and social card helper
+│   ├── supabase.ts      browser Supabase client (anon key, RLS protected)
+│   └── validations.ts   shared Zod schemas, including the password policy
+├── supabase/migrations/ row level security policies
+└── docs/SUPABASE_SETUP.md
 ```
 
-- **Route groups**: `(auth)` and `(dashboard)` keep separate layouts without affecting the URL structure.
-- **Dynamic routes**: `notes/[id]` renders each note on its own page.
-- **API routes**: All AI calls are proxied server-side through `app/api/ai/*` so API keys are never exposed to the client.
+Route groups `(auth)` and `(dashboard)` keep separate layouts without
+affecting the URL structure. The signed-in dashboard pages are client
+components, so they use the root layout title; public pages set their own
+titles through `lib/metadata.ts`.
 
-## Getting Started
+## Getting started
 
 ### Prerequisites
-- Node.js 18+
-- A [Supabase](https://supabase.com/) project (URL + anon key)
+
+- Node.js 20 or newer
+- A Supabase project (URL + anon key)
+- A Google Gemini API key
 
 ### Installation
 
 ```bash
 git clone https://github.com/Zahrabatool-dev/synapse.git
-cd ai-notes-frontend
+cd synapse
 npm install
 ```
 
-### Supabase Setup
+### Environment variables
 
-For password reset to work, whitelist the redirect URL:
+Copy `.env.example` to `.env.local` and fill in the same names. On Vercel,
+set them under Project, Settings, Environment Variables. Never commit real
+values; `.env.local` is gitignored.
 
-1. Go to **Supabase Dashboard > Authentication > URL Configuration**
-2. Add `http://localhost:3000/reset-password` under Redirect URLs (add your production domain too when deploying)
+| Name | Where it is used |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Browser and server Supabase client |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser and server Supabase client (row level security keeps data private) |
+| `GEMINI_API_KEY` | Server only, never exposed to the browser |
 
-### Run the Dev Server
+There is no Supabase service role key in this app, by design. That is why
+Settings offers delete-my-data rather than full account deletion: removing
+the auth account itself needs the project owner, as explained in the app
+and the privacy policy.
+
+### Supabase and email setup
+
+Follow [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) once, in order. It
+covers custom SMTP through Brevo (so confirmation email actually sends
+instead of hitting the built-in sender limit), keeping email confirmation
+on, the redirect URLs for local and production, rate limits, the password
+policy (at least 8 characters with a lowercase letter, an uppercase letter
+and a number), applying the row level security SQL from
+`supabase/migrations/`, and verifying the private `note-images` bucket.
+
+### Run the dev server
 
 ```bash
 npm run dev
@@ -108,23 +150,23 @@ npm run dev
 
 Visit [http://localhost:3000](http://localhost:3000).
 
-## Design System
+### Checks
 
-Theming is driven by CSS variables defined in `app/globals.css` (Tailwind v4 `@theme inline` block) and mapped into Tailwind's color system. Synapse is light theme only by design, so utility classes like `bg-background`, `text-primary`, `bg-accent-soft` and the `bg-sticky-*` card colors always resolve to the friendly sticky-note palette.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## Roadmap
+## Design system
 
-- [x] Core note editor (Tiptap)
-- [x] Knowledge graph view (React Flow)
-- [x] AI chat, flashcards, and voice-to-note
-- [x] Auth with forgot/reset password
-- [x] Full-text search
-- [x] Custom 404 / error pages
-- [ ] Skeleton loaders across pages
-- [ ] Page transitions
-- [ ] Responsive polish (simplified mobile graph, full-screen mobile chat)
-- [ ] Micro-interactions
+Theming is driven by CSS variables in `app/globals.css` (Tailwind v4
+`@theme inline` block) mapped into Tailwind's color system. Utility classes
+like `bg-background`, `text-primary`, `bg-accent-soft` and the `bg-sticky-*`
+card colors always resolve to the friendly sticky-note palette. The theme
+is forced to light in `app/layout.tsx`.
 
 ## License
 
-This project is a personal/portfolio project. All rights reserved unless otherwise specified.
+This project is a personal/portfolio project. All rights reserved unless
+otherwise specified.

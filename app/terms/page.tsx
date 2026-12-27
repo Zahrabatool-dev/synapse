@@ -4,7 +4,7 @@ import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
 
 export const metadata: Metadata = {
-  title: "Terms of Service - Synapse",
+  title: "Terms of Service",
   description: "The terms that apply when you use Synapse.",
 };
 

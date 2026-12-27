@@ -11,7 +11,7 @@ import {
   type Edge,
 } from "reactflow";
 import "reactflow/dist/style.css";
-import { Loader2 } from "lucide-react";
+import { Loader2, RotateCcw } from "lucide-react";
 import { GraphDoodle } from "@/components/shared/doodles";
 import { useGraph } from "@/lib/hooks/use-graph";
 
@@ -27,7 +27,7 @@ const NODE_STROKES = ["#6C2BD9", "#0E9594", "#D97706", "#E4572E", "#2563EB"];
 
 export default function GraphPage() {
   const router = useRouter();
-  const { nodes: rawNodes, edges: rawEdges, loading } = useGraph();
+  const { nodes: rawNodes, edges: rawEdges, loading, error, retry } = useGraph();
 
   const { flowNodes, flowEdges } = useMemo(() => {
     const connectedIds = new Set<string>();
@@ -95,6 +95,25 @@ export default function GraphPage() {
     );
   }
 
+  if (error && rawNodes.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-sticky-coral/40 px-6 py-24 text-center shadow-sm">
+        <GraphDoodle className="mb-4 h-20 w-20 text-primary" />
+        <h3 className="text-lg font-semibold text-foreground">
+          Could not load your graph
+        </h3>
+        <p className="mt-1 max-w-sm text-sm text-muted-foreground">{error}</p>
+        <button
+          onClick={() => void retry()}
+          className="mt-6 flex items-center gap-2 rounded-xl btn-glossy px-5 py-2.5 text-sm font-bold text-white"
+        >
+          <RotateCcw className="h-4 w-4" />
+          Try again
+        </button>
+      </div>
+    );
+  }
+
   if (rawNodes.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-background px-6 py-24 text-center shadow-sm">
@@ -131,6 +150,21 @@ export default function GraphPage() {
           </p>
         </div>
       </div>
+
+      {error && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sticky-coral px-5 py-4">
+          <p className="text-sm font-semibold text-foreground">
+            Refresh failed, showing the graph already loaded. {error}
+          </p>
+          <button
+            onClick={() => void retry()}
+            className="flex items-center gap-2 rounded-xl btn-glossy px-4 py-2 text-sm font-bold text-white"
+          >
+            <RotateCcw className="h-4 w-4" />
+            Try again
+          </button>
+        </div>
+      )}
 
       <div className="h-[70vh] w-full overflow-hidden rounded-2xl border border-black/5 bg-background shadow-sm">
         <ReactFlow

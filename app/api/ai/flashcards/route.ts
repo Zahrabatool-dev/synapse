@@ -60,7 +60,9 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(data);
 }
 
-// POST: generate flashcards for one of the caller's notes
+// POST: generate flashcards for one of the caller's notes. Generating
+// deliberately replaces the existing set for that note, it never appends
+// a second set on top of the old one.
 export async function POST(request: NextRequest) {
   const authed = await getAuthedClient(request);
   if (!authed) return unauthorized();
@@ -150,12 +152,44 @@ ${plainText.slice(0, 4000)}`;
       answer: card.answer,
     }));
 
+    // Replace, do not append. The new set is inserted first and the old
+    // set deleted after, so a failed insert leaves the old cards intact.
+    const { data: existing, error: existingError } = await supabase
+      .from("flashcards")
+      .select("id")
+      .eq("note_id", noteId)
+      .limit(500);
+    if (existingError) return serverError("flashcards replace lookup", existingError);
+
     const { data: inserted, error: insertError } = await supabase
       .from("flashcards")
       .insert(rowsToInsert)
       .select();
 
     if (insertError) return serverError("flashcards insert", insertError);
+
+    const oldIds = (existing ?? []).map((card) => card.id as string);
+    if (oldIds.length > 0) {
+      const { error: deleteOldError } = await supabase
+        .from("flashcards")
+        .delete()
+        .eq("note_id", noteId)
+        .in("id", oldIds);
+      if (deleteOldError) {
+        // Roll the new set back so the user is not left with two sets
+        // mixed together, then report the failure for a clean retry.
+        const newIds = (inserted ?? []).map((card) => card.id as string);
+        if (newIds.length > 0) {
+          await supabase
+            .from("flashcards")
+            .delete()
+            .eq("note_id", noteId)
+            .in("id", newIds);
+        }
+        return serverError("flashcards replace delete", deleteOldError);
+      }
+    }
+
     return NextResponse.json(inserted, { status: 201 });
   } catch (err) {
     console.error("[api] flashcard generation:", err);
@@ -164,4 +198,48 @@ ${plainText.slice(0, 4000)}`;
       { status: 502 }
     );
   }
+}
+
+// DELETE: remove one flashcard belonging to one of the caller's notes
+export async function DELETE(request: NextRequest) {
+  const authed = await getAuthedClient(request);
+  if (!authed) return unauthorized();
+  const { supabase, user } = authed;
+
+  const cardId = request.nextUrl.searchParams.get("id");
+  if (!cardId || !z.string().uuid().safeParse(cardId).success) {
+    return badRequest("A valid flashcard id is required");
+  }
+
+  const { data: card, error: cardError } = await supabase
+    .from("flashcards")
+    .select("id, note_id")
+    .eq("id", cardId)
+    .maybeSingle();
+
+  if (cardError) return serverError("flashcard delete lookup", cardError);
+  if (!card) return notFound("Flashcard not found");
+
+  // The card's note must belong to the caller. Checked in code as well
+  // as in RLS, so ownership never depends on one layer alone.
+  const { data: note, error: noteError } = await supabase
+    .from("notes")
+    .select("id")
+    .eq("id", card.note_id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (noteError) return serverError("flashcard delete ownership check", noteError);
+  if (!note) return notFound("Flashcard not found");
+
+  const { data, error } = await supabase
+    .from("flashcards")
+    .delete()
+    .eq("id", cardId)
+    .eq("note_id", card.note_id)
+    .select("id");
+
+  if (error) return serverError("flashcard delete", error);
+  if (!data || data.length === 0) return notFound("Flashcard not found");
+  return NextResponse.json({ success: true });
 }

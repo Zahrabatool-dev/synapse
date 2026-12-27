@@ -4,7 +4,7 @@ import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy - Synapse",
+  title: "Privacy Policy",
   description: "What data Synapse stores, where it goes, and how to delete it.",
 };
 
@@ -59,11 +59,15 @@ export default function PrivacyPage() {
             <h2 className="text-base font-bold text-foreground">Voice notes</h2>
             <p className="mt-2">
               Voice-to-note uses your browser&apos;s built-in speech
-              recognition. In browsers such as Chrome, that means your audio
-              is sent to the browser vendor&apos;s speech service for
-              transcription. It is not transcribed on your device. The
-              resulting text is then saved in your note like anything you
-              type.
+              recognition. In Chrome, that means your audio is sent to
+              Google&apos;s speech service for transcription. It is not
+              transcribed only on your device, and Synapse cannot change
+              how your browser handles it. Synapse itself does not receive
+              or store your audio. It only receives the resulting text,
+              and that text is saved in your note only if you choose to
+              add it, like anything you type. If you choose Clean up with
+              AI, the transcript text is also sent to Google Gemini, as
+              described above.
             </p>
           </section>
 

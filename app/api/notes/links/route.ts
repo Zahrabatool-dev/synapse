@@ -9,6 +9,9 @@ import {
   parseJsonBody,
 } from "@/lib/api-helpers";
 
+// The editor no longer calls this directly: saving note content syncs
+// outgoing links server-side in the notes API, which also removes stale
+// links. This endpoint stays for compatibility and creates one link.
 const createLinkSchema = z.object({
   sourceNoteId: z.string().uuid(),
   targetNoteId: z.string().uuid(),

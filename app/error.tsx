@@ -36,7 +36,7 @@ export default function ErrorPage({
         </button>
         <Link
           href="/"
-          className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold shadow-sm text-primary-foreground transition-opacity hover:opacity-90"
+          className="rounded-xl btn-glossy px-5 py-2.5 text-sm font-bold shadow-sm text-primary-foreground"
         >
           Back to home
         </Link>
