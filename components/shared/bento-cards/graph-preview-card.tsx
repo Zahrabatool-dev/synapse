@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Network } from "lucide-react";
+import { GraphDoodle } from "@/components/shared/doodles";
 
 interface MiniNode {
   x: number;
@@ -66,7 +66,7 @@ export function GraphPreviewCard() {
           const dy = nodes[i].y - nodes[j].y;
           const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < 110) {
-            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 110) * 0.4})`;
+            ctx.strokeStyle = `rgba(108, 43, 217, ${(1 - dist / 110) * 0.45})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
@@ -79,11 +79,11 @@ export function GraphPreviewCard() {
       for (const node of nodes) {
         ctx.beginPath();
         ctx.arc(node.x, node.y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.9)";
+        ctx.fillStyle = ["#6c2bd9", "#0e9594", "#e8a100", "#f0654a", "#3b82c4", "#d6336c"][nodes.indexOf(node) % 6];
         ctx.fill();
 
-        ctx.font = "10px monospace";
-        ctx.fillStyle = "rgba(148, 163, 184, 0.7)";
+        ctx.font = "600 10px sans-serif";
+        ctx.fillStyle = "rgba(38, 35, 58, 0.75)";
         ctx.fillText(node.label, node.x + 8, node.y + 3);
       }
 
@@ -107,9 +107,9 @@ export function GraphPreviewCard() {
   }, []);
 
   return (
-    <div className="relative flex h-full min-h-[200px] flex-col overflow-hidden rounded-2xl border border-border bg-card p-5">
-      <div className="mb-2 flex items-center gap-2 text-sm text-muted-foreground">
-        <Network className="h-4 w-4" />
+    <div className="relative flex h-full min-h-[200px] flex-col overflow-hidden sticky-card rounded-2xl border border-black/5 bg-sticky-purple p-5">
+      <div className="mb-2 flex items-center gap-2 text-sm font-bold text-foreground">
+        <GraphDoodle className="h-7 w-7" />
         <span>Knowledge Graph</span>
       </div>
       <canvas ref={canvasRef} className="flex-1" aria-hidden="true" />

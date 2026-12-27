@@ -45,7 +45,7 @@ export function DashboardTopbar() {
             const event = new KeyboardEvent("keydown", { key: "k", metaKey: true });
             window.dispatchEvent(event);
           }}
-          className="flex w-72 items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/40"
+          className="flex w-48 items-center gap-2.5 rounded-full border border-border bg-sticky-yellow/60 px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 sm:w-72"
         >
           <Search className="h-3.5 w-3.5" />
           Search notes...
@@ -57,9 +57,9 @@ export function DashboardTopbar() {
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button className="rounded-full transition-opacity hover:opacity-80">
+          <button className="rounded-full transition-opacity hover:opacity-80" aria-label="Account menu">
             <Avatar className="h-8 w-8">
-              <AvatarFallback className="bg-accent-soft text-xs text-primary">
+              <AvatarFallback className="bg-sticky-purple text-xs font-bold text-primary">
                 {initials}
               </AvatarFallback>
             </Avatar>

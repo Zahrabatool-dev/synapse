@@ -11,8 +11,19 @@ import {
   type Edge,
 } from "reactflow";
 import "reactflow/dist/style.css";
-import { Loader2, Network } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { GraphDoodle } from "@/components/shared/doodles";
 import { useGraph } from "@/lib/hooks/use-graph";
+
+// Soft sticky fills with a stronger matching stroke: violet, teal, amber, coral, blue.
+const NODE_FILLS = [
+  "var(--sticky-purple)",
+  "var(--sticky-teal)",
+  "var(--sticky-yellow)",
+  "var(--sticky-coral)",
+  "var(--sticky-blue)",
+];
+const NODE_STROKES = ["#6C2BD9", "#0E9594", "#D97706", "#E4572E", "#2563EB"];
 
 export default function GraphPage() {
   const router = useRouter();
@@ -53,18 +64,14 @@ export default function GraphPage() {
         },
         data: { label: n.data.label || "Untitled" },
         style: {
-          background: isConnected ? "var(--accent-soft)" : "var(--card)",
-          color: isConnected ? "var(--primary)" : "var(--foreground)",
-          border: isConnected
-            ? "1.5px solid var(--primary)"
-            : "1px solid var(--border)",
-          borderRadius: "10px",
+          background: NODE_FILLS[i % NODE_FILLS.length],
+          color: "#26233A",
+          border: `1.5px solid ${NODE_STROKES[i % NODE_STROKES.length]}`,
+          borderRadius: "14px",
           padding: "8px 14px",
           fontSize: "13px",
           fontWeight: isConnected ? 600 : 500,
-          boxShadow: isConnected
-            ? "0 0 0 4px color-mix(in oklch, var(--primary) 15%, transparent)"
-            : "none",
+          boxShadow: "0 2px 8px rgba(38, 35, 58, 0.08)",
         },
       };
     });
@@ -74,7 +81,7 @@ export default function GraphPage() {
       source: e.source,
       target: e.target,
       animated: true,
-      style: { stroke: "var(--primary)", strokeWidth: 2.5, opacity: 0.8 },
+      style: { stroke: "#6C2BD9", strokeWidth: 2, opacity: 0.55 },
     }));
 
     return { flowNodes, flowEdges };
@@ -90,19 +97,17 @@ export default function GraphPage() {
 
   if (rawNodes.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-24 text-center">
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft">
-          <Network className="h-6 w-6 text-primary" />
-        </div>
-        <h3 className="text-lg font-medium text-foreground">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-background px-6 py-24 text-center shadow-sm">
+        <GraphDoodle className="mb-4 h-20 w-20 text-primary" />
+        <h3 className="text-lg font-semibold text-foreground">
           Your graph is empty
         </h3>
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">
           Link notes together using{" "}
-          <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+          <code className="rounded-md bg-sticky-yellow px-1.5 py-0.5 text-xs font-semibold text-foreground">
             [[note title]]
           </code>{" "}
-          inside the editor, and they&apos;ll show up here as connections.
+          inside the editor, and they&apos;ll show up here as a friendly map of connections.
         </p>
       </div>
     );
@@ -114,15 +119,20 @@ export default function GraphPage() {
 
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-medium tracking-tight text-foreground">
-        Knowledge Graph
-      </h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        {rawNodes.length} notes · {rawEdges.length} connections ·{" "}
-        {connectedCount} linked
-      </p>
+      <div className="mb-6 flex items-center gap-3">
+        <GraphDoodle className="h-11 w-11 shrink-0 text-primary" />
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            Knowledge Graph
+          </h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {rawNodes.length} notes · {rawEdges.length} connections ·{" "}
+            {connectedCount} linked
+          </p>
+        </div>
+      </div>
 
-      <div className="h-[70vh] w-full overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="h-[70vh] w-full overflow-hidden rounded-2xl border border-black/5 bg-background shadow-sm">
         <ReactFlow
           nodes={flowNodes}
           edges={flowEdges}
@@ -135,8 +145,8 @@ export default function GraphPage() {
           <Background color="var(--border)" gap={24} size={1} />
           <Controls showInteractive={false} />
           <MiniMap
-            maskColor="rgba(0,0,0,0.5)"
-            nodeColor="var(--primary)"
+            maskColor="rgba(38, 35, 58, 0.08)"
+            nodeColor="#6C2BD9"
             nodeStrokeWidth={0}
             pannable
             zoomable

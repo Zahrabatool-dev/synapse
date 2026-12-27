@@ -90,7 +90,7 @@ function LoginForm() {
 
   return (
     <div>
-      <h1 className="text-2xl font-medium tracking-tight text-foreground">
+      <h1 className="text-2xl font-bold tracking-tight text-foreground">
         Welcome back
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -134,7 +134,7 @@ function LoginForm() {
           )}
         </div>
 
-        <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
+        <Button type="submit" className="w-full font-bold" size="lg" disabled={isLoading}>
           {isLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (

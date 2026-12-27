@@ -19,30 +19,31 @@ export function CodeBlockView({ node, updateAttributes }: ReactNodeViewProps) {
 
   return (
     <NodeViewWrapper className="code-block-wrapper">
-      <div className="flex items-center justify-between rounded-t-lg border border-b-0 border-border bg-muted px-3 py-1.5">
+      <div className="flex items-center justify-between rounded-t-2xl border border-b-0 border-black/5 bg-muted px-3 py-1.5">
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-destructive/60" />
-          <span className="h-2.5 w-2.5 rounded-full bg-chart-3/60" />
-          <span className="h-2.5 w-2.5 rounded-full bg-chart-2/60" />
+          <span className="h-2.5 w-2.5 rounded-full bg-sticky-coral" />
+          <span className="h-2.5 w-2.5 rounded-full bg-sticky-yellow" />
+          <span className="h-2.5 w-2.5 rounded-full bg-sticky-teal" />
         </div>
         <select
   contentEditable={false}
   value={language}
   onChange={(e) => updateAttributes({ language: e.target.value })}
-  className="cursor-pointer rounded border border-border bg-background px-2 py-0.5 text-xs text-muted-foreground outline-none"
+  aria-label="Code language"
+  className="cursor-pointer rounded-lg border border-black/5 bg-background px-2 py-0.5 text-xs font-medium text-foreground outline-none"
 >
   {LANGUAGES.map((lang) => (
     <option
       key={lang}
       value={lang}
-      style={{ backgroundColor: "hsl(var(--card))", color: "hsl(var(--foreground))" }}
+      style={{ backgroundColor: "#FFFFFF", color: "#26233A" }}
     >
       {lang}
     </option>
   ))}
 </select>
       </div>
-      <pre className="!mt-0 rounded-t-none">
+      <pre className="!mt-0 rounded-b-2xl rounded-t-none border border-black/5">
         <NodeViewContent as={"code" as "div"} />
       </pre>
     </NodeViewWrapper>

@@ -19,6 +19,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { Conversation } from "@/lib/hooks/use-conversations";
+import { ChatDoodle } from "@/components/shared/doodles";
 
 interface ChatSidebarProps {
   conversations: Conversation[];
@@ -56,11 +57,11 @@ export function ChatSidebar({
   }
 
   return (
-    <div className="flex h-full w-64 shrink-0 flex-col border-r border-border bg-card">
+    <div className="flex h-full w-64 shrink-0 flex-col border-r border-border bg-background">
       <div className="p-3">
         <button
           onClick={onNew}
-          className="flex w-full items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-foreground transition-colors hover:bg-accent-soft"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
         >
           <Plus className="h-4 w-4" />
           New chat
@@ -73,8 +74,8 @@ export function ChatSidebar({
             key={conv.id}
             className={`group flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors ${
               activeId === conv.id
-                ? "bg-accent-soft text-primary"
-                : "text-muted-foreground hover:bg-accent-soft/50 hover:text-foreground"
+                ? "bg-sticky-purple font-semibold text-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
             <MessageSquare className="h-3.5 w-3.5 shrink-0" />
@@ -88,7 +89,7 @@ export function ChatSidebar({
                   if (e.key === "Enter") inputRef.current?.blur();
                   if (e.key === "Escape") setRenamingId(null);
                 }}
-                className="min-w-0 flex-1 rounded border border-primary/40 bg-background px-1 py-0.5 text-sm outline-none"
+                className="min-w-0 flex-1 rounded-lg border border-primary/50 bg-background px-1.5 py-0.5 text-sm text-foreground outline-none" aria-label="Conversation title"
               />
             ) : (
               <button
@@ -101,7 +102,7 @@ export function ChatSidebar({
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="shrink-0 rounded p-0.5 opacity-0 transition-opacity hover:bg-accent-soft group-hover:opacity-100">
+                <button aria-label="Conversation options" className="shrink-0 rounded-md p-0.5 opacity-0 transition-opacity hover:bg-white/70 focus-visible:opacity-100 group-hover:opacity-100">
                   <MoreVertical className="h-3.5 w-3.5" />
                 </button>
               </DropdownMenuTrigger>
@@ -123,28 +124,32 @@ export function ChatSidebar({
         ))}
 
         {conversations.length === 0 && (
-          <p className="px-2.5 py-4 text-center text-xs text-muted-foreground">
-            No conversations yet
-          </p>
+          <div className="flex flex-col items-center px-2.5 py-8 text-center">
+            <ChatDoodle className="mb-3 h-16 w-16 text-primary" />
+            <p className="text-sm font-semibold text-foreground">No conversations yet</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Start a new chat, and ask anything about your notes.
+            </p>
+          </div>
         )}
       </div>
 
       <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this chat?</AlertDialogTitle>
+            <AlertDialogTitle className="font-semibold text-foreground">Delete this chat?</AlertDialogTitle>
             <AlertDialogDescription>
               This can&apos;t be undone. All messages in this conversation will be permanently deleted.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="font-bold">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (deleteId) onDelete(deleteId);
                 setDeleteId(null);
               }}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive font-bold text-white hover:bg-destructive/90"
             >
               Delete
             </AlertDialogAction>

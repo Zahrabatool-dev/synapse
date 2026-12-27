@@ -184,14 +184,14 @@ export default function ResetPasswordPage() {
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
           <AlertTriangle className="h-6 w-6 text-destructive" />
         </div>
-        <h1 className="text-2xl font-medium tracking-tight text-foreground">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
           This link did not work
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           The password reset link may have expired or already been used.
           Request a fresh one and we will email it to you.
         </p>
-        <Button asChild className="mt-6 w-full" size="lg">
+        <Button asChild className="mt-6 w-full font-bold" size="lg">
           <Link href="/forgot-password">Request a new reset link</Link>
         </Button>
         <p className="mt-6 text-sm text-muted-foreground">
@@ -205,7 +205,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-medium tracking-tight text-foreground">
+      <h1 className="text-2xl font-bold tracking-tight text-foreground">
         Set a new password
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -262,7 +262,7 @@ export default function ResetPasswordPage() {
           )}
         </div>
 
-        <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
+        <Button type="submit" className="w-full font-bold" size="lg" disabled={isLoading}>
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update password"}
         </Button>
       </form>

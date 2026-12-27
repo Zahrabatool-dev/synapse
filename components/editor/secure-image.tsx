@@ -36,20 +36,20 @@ export function SecureImageView({ node }: ReactNodeViewProps) {
   return (
     <NodeViewWrapper className="my-3">
       {failed ? (
-        <div className="flex h-40 items-center justify-center gap-2 rounded-lg border border-border bg-muted text-sm text-muted-foreground">
+        <div className="flex h-40 items-center justify-center gap-2 rounded-2xl border border-black/5 bg-sticky-coral text-sm font-medium text-foreground">
           <ImageOff className="h-4 w-4" />
-          Couldn&apos;t load image
+          Couldn&apos;t load this image, please try again.
         </div>
       ) : url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={url}
           alt={alt}
-          className="max-h-[500px] rounded-lg border border-border object-contain"
+          className="max-h-[500px] rounded-2xl border border-black/5 object-contain shadow-sm"
         />
       ) : (
-        <div className="flex h-40 items-center justify-center rounded-lg border border-border bg-muted">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <div className="flex h-40 items-center justify-center rounded-2xl border border-black/5 bg-muted">
+          <Loader2 className="h-5 w-5 animate-spin text-primary" />
         </div>
       )}
     </NodeViewWrapper>

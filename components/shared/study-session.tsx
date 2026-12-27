@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { ArrowLeft, ArrowRight, Check, RotateCcw, Trophy } from "lucide-react";
+import { Check, RotateCcw } from "lucide-react";
+import { CardsDoodle } from "@/components/shared/doodles";
 import { StudyCard } from "@/components/shared/study-card";
 import type { Flashcard } from "@/lib/hooks/use-flashcards";
 
@@ -66,14 +67,12 @@ export function StudySession({ cards, onRestart }: StudySessionProps) {
     const percent = Math.round((knownIds.size / cards.length) * 100);
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft">
-          <Trophy className="h-7 w-7 text-primary" />
-        </div>
-        <h2 className="text-2xl font-medium tracking-tight text-foreground">
+        <CardsDoodle className="mb-4 h-20 w-20 text-primary" />
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground">
           Session complete
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          You knew {knownIds.size} out of {cards.length} cards
+          Nice work. You knew {knownIds.size} out of {cards.length} cards.
         </p>
 
         <div className="mt-6 h-2 w-64 overflow-hidden rounded-full bg-muted">
@@ -86,7 +85,7 @@ export function StudySession({ cards, onRestart }: StudySessionProps) {
 
         <button
           onClick={onRestart}
-          className="mt-8 flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+          className="mt-8 flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:opacity-90"
         >
           <RotateCcw className="h-4 w-4" />
           Study again
@@ -97,7 +96,7 @@ export function StudySession({ cards, onRestart }: StudySessionProps) {
 
   return (
     <div className="mx-auto max-w-xl">
-      <div className="mb-4 flex items-center justify-between text-xs text-muted-foreground">
+      <div className="mb-4 flex items-center justify-between text-xs font-semibold text-muted-foreground">
         <span>
           Card {index + 1} of {cards.length}
         </span>
@@ -119,13 +118,13 @@ export function StudySession({ cards, onRestart }: StudySessionProps) {
         <div className="mt-6 flex justify-center gap-3">
           <button
             onClick={() => markKnown(false)}
-            className="flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive"
+            className="flex items-center gap-2 rounded-xl border border-black/5 bg-sticky-coral px-5 py-2.5 text-sm font-bold text-foreground shadow-sm transition hover:-translate-y-0.5"
           >
             Still learning
           </button>
           <button
             onClick={() => markKnown(true)}
-            className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90"
+            className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:opacity-90"
           >
             <Check className="h-4 w-4" />
             I knew this
@@ -136,20 +135,18 @@ export function StudySession({ cards, onRestart }: StudySessionProps) {
           <button
             onClick={goPrev}
             disabled={index === 0}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+            className="rounded-xl border border-black/5 bg-background px-4 py-2 text-sm font-bold text-foreground shadow-sm transition hover:bg-muted disabled:opacity-30"
           >
-            <ArrowLeft className="h-4 w-4" />
             Previous
           </button>
           <span className="text-xs text-muted-foreground">
-            Press space to flip
+            Press space to flip the card
           </span>
           <button
             onClick={goNext}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="rounded-xl border border-black/5 bg-background px-4 py-2 text-sm font-bold text-foreground shadow-sm transition hover:bg-muted"
           >
             Skip
-            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       )}

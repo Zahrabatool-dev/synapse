@@ -62,8 +62,9 @@ export function ImageUploadButton({ editor }: { editor: Editor | null }) {
       <button
         onClick={() => fileInputRef.current?.click()}
         disabled={isUploading}
-        className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent-soft hover:text-foreground disabled:opacity-60"
+        className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-sticky-yellow hover:text-foreground disabled:opacity-60"
         title="Insert image"
+        aria-label="Insert image"
       >
         {isUploading ? (
           <Loader2 className="h-4 w-4 animate-spin" />

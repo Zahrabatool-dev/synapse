@@ -17,31 +17,37 @@ export function BubbleToolbar({ editor }: { editor: Editor | null }) {
   const buttons = [
     {
       icon: Bold,
+      label: "Bold",
       isActive: () => editor.isActive("bold"),
       onClick: () => editor.chain().focus().toggleBold().run(),
     },
     {
       icon: Italic,
+      label: "Italic",
       isActive: () => editor.isActive("italic"),
       onClick: () => editor.chain().focus().toggleItalic().run(),
     },
     {
       icon: Strikethrough,
+      label: "Strikethrough",
       isActive: () => editor.isActive("strike"),
       onClick: () => editor.chain().focus().toggleStrike().run(),
     },
     {
       icon: Code,
+      label: "Inline code",
       isActive: () => editor.isActive("code"),
       onClick: () => editor.chain().focus().toggleCode().run(),
     },
     {
       icon: Heading1,
+      label: "Heading 1",
       isActive: () => editor.isActive("heading", { level: 1 }),
       onClick: () => editor.chain().focus().toggleHeading({ level: 1 }).run(),
     },
     {
       icon: Heading2,
+      label: "Heading 2",
       isActive: () => editor.isActive("heading", { level: 2 }),
       onClick: () => editor.chain().focus().toggleHeading({ level: 2 }).run(),
     },
@@ -53,15 +59,17 @@ export function BubbleToolbar({ editor }: { editor: Editor | null }) {
       options={{ placement: "top" }}
       shouldShow={({ state }) => !state.selection.empty}
     >
-      <div className="flex items-center gap-0.5 rounded-lg border border-border bg-card p-1 shadow-md">
+      <div className="flex items-center gap-0.5 rounded-xl border border-black/5 bg-background p-1 shadow-lg">
         {buttons.map((btn, i) => (
           <button
             key={i}
             onClick={btn.onClick}
-            className={`rounded-md p-1.5 transition-colors ${
+            aria-label={btn.label}
+            title={btn.label}
+            className={`rounded-lg p-1.5 transition-colors ${
               btn.isActive()
-                ? "bg-accent-soft text-primary"
-                : "text-muted-foreground hover:bg-accent-soft/60 hover:text-foreground"
+                ? "bg-sticky-purple text-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
             <btn.icon className="h-3.5 w-3.5" />

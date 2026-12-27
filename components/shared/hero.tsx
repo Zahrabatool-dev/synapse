@@ -1,42 +1,61 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { SquiggleDoodle, StarDoodle } from "@/components/shared/doodles";
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-[92vh] items-center overflow-hidden border-b border-border/60">
-      
-      <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center px-6 py-20 text-center">
-        {/* baaki sab andar ka content waisa hi rehne do */}
-        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/50 px-3.5 py-1.5 text-xs text-muted-foreground backdrop-blur-sm">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-          <span className="font-mono">Now with AI that thinks alongside you</span>
+    <section className="relative overflow-hidden border-b border-border bg-background">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-16 sm:py-20 lg:grid-cols-2 lg:py-24">
+        <div className="text-center lg:text-left">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-sticky-yellow px-3.5 py-1.5 text-xs font-semibold text-foreground">
+            <StarDoodle className="h-3.5 w-3.5" />
+            Now with AI that thinks alongside you
+          </div>
+
+          <h1 className="text-balance text-5xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-6xl">
+            Where your ideas{" "}
+            <span className="relative inline-block font-display font-normal italic text-primary">
+              connect
+              <SquiggleDoodle className="absolute -bottom-2 left-0 h-3 w-full" />
+            </span>{" "}
+            themselves
+          </h1>
+
+          <p className="mx-auto mt-6 max-w-xl text-balance text-lg leading-relaxed text-muted-foreground lg:mx-0">
+            Synapse writes, links and talks through your notes with you.
+            Not just a place to store them, a place where they start
+            thinking back.
+          </p>
+
+          <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+            <Button size="lg" asChild className="h-11 px-6 text-base font-bold">
+              <Link href="/signup">Start writing smarter</Link>
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              asChild
+              className="h-11 px-6 text-base font-bold"
+            >
+              <a href="#demo">Try the demo</a>
+            </Button>
+          </div>
+
+          <p className="mt-5 text-sm text-muted-foreground">
+            Free to start. No credit card.
+          </p>
         </div>
 
-        <h1 className="text-balance text-5xl font-medium leading-[1.1] tracking-tight text-foreground sm:text-6xl md:text-7xl">
-          Where your ideas
-          <br />
-          <span className="font-display italic text-primary">connect</span>
-          {" "}themselves
-        </h1>
-
-        <p className="mt-6 max-w-xl text-balance text-lg text-muted-foreground sm:text-xl">
-          Synapse writes, links, and talks through your notes with you -
-          not just where you store them, but where they start thinking back.
-        </p>
-
-        <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
-          <Button size="lg" asChild className="group">
-            <Link href="/signup">
-              Start writing smarter
-              <ArrowRight className="ml-1.5 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </Button>
-          <Button size="lg" variant="outline" asChild>
-            <a href="#demo">Try the demo</a>
-          </Button>
+        <div className="relative">
+          <Image
+            src="/hero-illustration.webp"
+            alt="An open notebook surrounded by sticky notes, a lightbulb, a pencil and playful doodles"
+            width={2288}
+            height={1088}
+            priority
+            className="h-auto w-full"
+          />
         </div>
       </div>
     </section>

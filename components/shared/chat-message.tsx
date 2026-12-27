@@ -11,11 +11,11 @@ export function ChatMessage({ message }: { message: ChatMessageType }) {
     >
       <div
         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-          isUser ? "bg-primary text-primary-foreground" : "bg-accent-soft text-primary"
+          isUser ? "bg-primary text-white" : "bg-sticky-purple text-foreground"
         }`}
       >
         {isUser ? (
-          <span className="text-xs font-medium">You</span>
+          <span className="text-[10px] font-bold">You</span>
         ) : (
           <Sparkles className="h-3.5 w-3.5" />
         )}
@@ -25,8 +25,8 @@ export function ChatMessage({ message }: { message: ChatMessageType }) {
         <div
           className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
             isUser
-              ? "rounded-tr-sm bg-primary text-primary-foreground"
-              : "rounded-tl-sm bg-card text-foreground border border-border"
+              ? "rounded-tr-sm bg-primary text-white shadow-sm"
+              : "rounded-tl-sm border border-black/5 bg-background text-foreground shadow-sm"
           }`}
         >
           {message.text}
@@ -38,7 +38,7 @@ export function ChatMessage({ message }: { message: ChatMessageType }) {
               <Link
                 key={source.id}
                 href={`/notes/${source.id}`}
-                className="flex items-center gap-1.5 rounded-full border border-border bg-accent-soft/40 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                className="flex items-center gap-1.5 rounded-full border border-black/5 bg-sticky-yellow px-2.5 py-1 text-xs font-medium text-foreground shadow-sm transition hover:-translate-y-0.5"
               >
                 <FileText className="h-3 w-3" />
                 {source.title}

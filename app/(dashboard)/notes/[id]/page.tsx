@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Loader2, FileX } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { EmptyNotesDoodle } from "@/components/shared/doodles";
 import { useNote } from "@/lib/hooks/use-note";
 import { NoteEditor } from "@/components/shared/note-editor";
 
@@ -20,17 +21,17 @@ export default function NotePage() {
 
   if (notFound || !note) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-        <FileX className="h-8 w-8 text-muted-foreground" />
-        <h2 className="mt-4 text-lg font-medium text-foreground">
+      <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center text-center">
+        <EmptyNotesDoodle className="h-24 w-24 text-primary" />
+        <h2 className="mt-4 text-lg font-semibold text-foreground">
           Note not found
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          It may have been deleted, or the link is incorrect.
+          It may have been deleted, or the link is incorrect. Your other notes are safe and waiting for you.
         </p>
         <Link
           href="/dashboard"
-          className="mt-6 text-sm text-primary hover:underline"
+          className="mt-6 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
         >
           Back to notes
         </Link>

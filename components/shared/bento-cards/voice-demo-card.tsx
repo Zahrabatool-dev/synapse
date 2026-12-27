@@ -2,20 +2,21 @@
 
 import { useState } from "react";
 import { Mic, Square } from "lucide-react";
+import { VoiceDoodle } from "@/components/shared/doodles";
 
 export function VoiceDemoCard() {
   const [isRecording, setIsRecording] = useState(false);
 
   return (
-    <div className="relative flex h-full min-h-[200px] flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-5">
-      <div className="absolute left-5 top-5 flex items-center gap-2 text-sm text-muted-foreground">
-        <Mic className="h-4 w-4" />
+    <div className="relative flex h-full min-h-[200px] flex-col items-center justify-center gap-4 overflow-hidden sticky-card rounded-2xl border border-black/5 bg-sticky-yellow p-5">
+      <div className="absolute left-5 top-5 flex items-center gap-2 text-sm font-bold text-foreground">
+        <VoiceDoodle className="h-7 w-7" />
         <span>Voice to Note</span>
       </div>
 
       <button
         onClick={() => setIsRecording((prev) => !prev)}
-        className="group relative flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft transition-colors hover:bg-accent-soft/80"
+        className="group relative flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm transition-colors hover:bg-white/80"
         aria-pressed={isRecording}
         aria-label={isRecording ? "Stop recording" : "Start recording"}
       >

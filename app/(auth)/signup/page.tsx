@@ -105,10 +105,10 @@ export default function SignupPage() {
   if (pendingEmail) {
     return (
       <div className="text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-sticky-yellow">
           <MailCheck className="h-6 w-6 text-primary" />
         </div>
-        <h1 className="text-2xl font-medium tracking-tight text-foreground">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Check your email
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -121,7 +121,7 @@ export default function SignupPage() {
         <Button
           type="button"
           variant="outline"
-          className="mt-6 w-full"
+          className="mt-6 w-full font-bold"
           size="lg"
           onClick={handleResend}
           disabled={isResending || resendCooldown > 0}
@@ -147,7 +147,7 @@ export default function SignupPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-medium tracking-tight text-foreground">
+      <h1 className="text-2xl font-bold tracking-tight text-foreground">
         Create your account
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -218,7 +218,7 @@ export default function SignupPage() {
           )}
         </div>
 
-        <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
+        <Button type="submit" className="w-full font-bold" size="lg" disabled={isLoading}>
           {isLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (

@@ -13,7 +13,7 @@ An AI-powered note-taking app built with Next.js, combining a distraction-free r
 - **Voice-to-Note**: Record audio, transcribe it, clean it up with AI, and insert it directly into a note
 - **Full-Text Search**: Instantly search across all note titles and content
 - **Authentication**: Email/password auth with a complete forgot-password / reset-password flow (Supabase)
-- **Dark / Light Mode**: System-aware theme switching with persisted preference
+- **Friendly light design**: White surfaces, violet primary, colorful sticky-note cards and original doodle illustrations
 - **Responsive Dashboard**: Sidebar navigation across Notes, Graph, Chat, Study, Templates, Search, and Settings
 
 ## Tech Stack
@@ -27,7 +27,7 @@ An AI-powered note-taking app built with Next.js, combining a distraction-free r
 - [Tiptap](https://tiptap.dev/): rich text editor
 - [React Flow](https://reactflow.dev/): graph visualization
 - [Framer Motion](https://www.framer.com/motion/): animations
-- [next-themes](https://github.com/pacocoursey/next-themes): dark/light mode
+- [next-themes](https://github.com/pacocoursey/next-themes): forced light theme
 - [Sonner](https://sonner.emilkowal.ski/): toast notifications
 - [Lucide](https://lucide.dev/): icons
 
@@ -110,7 +110,7 @@ Visit [http://localhost:3000](http://localhost:3000).
 
 ## Design System
 
-Theming is driven by CSS variables defined in `app/globals.css` (Tailwind v4 `@theme inline` block) and mapped into Tailwind's color system. This enables utility classes like `bg-background`, `text-primary`, and `bg-accent-soft` to automatically adapt between light and dark mode via the `.dark` class on `<html>`, managed by `next-themes`.
+Theming is driven by CSS variables defined in `app/globals.css` (Tailwind v4 `@theme inline` block) and mapped into Tailwind's color system. Synapse is light theme only by design, so utility classes like `bg-background`, `text-primary`, `bg-accent-soft` and the `bg-sticky-*` card colors always resolve to the friendly sticky-note palette.
 
 ## Roadmap
 

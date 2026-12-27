@@ -13,6 +13,16 @@ import {
   Loader2,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { PencilDoodle } from "@/components/shared/doodles";
+
+const STICKY = [
+  "bg-sticky-purple",
+  "bg-sticky-yellow",
+  "bg-sticky-teal",
+  "bg-sticky-coral",
+  "bg-sticky-blue",
+  "bg-sticky-pink",
+];
 
 interface Template {
   id: string;
@@ -43,7 +53,7 @@ const TEMPLATES: Template[] = [
   {
     id: "journal",
     title: "Daily journal",
-    description: "Reflect on today — wins, thoughts, gratitude.",
+    description: "Reflect on today, wins, thoughts, and gratitude.",
     icon: BookOpen,
     content: {
       type: "doc",
@@ -150,31 +160,36 @@ export default function TemplatesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-medium tracking-tight text-foreground">
-        Templates
-      </h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Start from a template instead of a blank page.
-      </p>
+      <div className="flex items-center gap-3">
+        <PencilDoodle className="h-11 w-11 shrink-0 text-primary" />
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            Templates
+          </h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Start from a template instead of a blank page.
+          </p>
+        </div>
+      </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {TEMPLATES.map((template) => {
+        {TEMPLATES.map((template, i) => {
           const isCreating = creatingId === template.id;
           return (
             <button
               key={template.id}
               onClick={() => handleUseTemplate(template)}
               disabled={creatingId !== null}
-              className="group flex flex-col items-start rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/40 disabled:pointer-events-none disabled:opacity-60"
+              className={`group flex flex-col items-start rounded-2xl border border-black/5 p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow disabled:pointer-events-none disabled:opacity-60 ${STICKY[i % STICKY.length]}`}
             >
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-primary">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-white/70 text-foreground">
                 {isCreating ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
                   <template.icon className="h-5 w-5" />
                 )}
               </div>
-              <h3 className="font-medium text-foreground group-hover:text-primary">
+              <h3 className="font-semibold text-foreground">
                 {template.title}
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">

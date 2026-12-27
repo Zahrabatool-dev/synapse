@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 
 export interface ChatMessage {
@@ -13,6 +13,9 @@ export function useChat(conversationId: string | null) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isThinking, setIsThinking] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
+  // Conversation we just sent the first message to. Its history load must
+  // not run, or it would wipe the message that was just sent.
+  const sentToRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!conversationId) {
@@ -20,6 +23,11 @@ export function useChat(conversationId: string | null) {
       setIsLoadingHistory(false);
       return;
     }
+    if (sentToRef.current === conversationId) {
+      setIsLoadingHistory(false);
+      return;
+    }
+    sentToRef.current = null;
 
     async function loadHistory() {
       setIsLoadingHistory(true);
@@ -51,8 +59,10 @@ export function useChat(conversationId: string | null) {
   }, [conversationId]);
 
   const sendMessage = useCallback(
-    async (text: string) => {
-      if (!conversationId) return;
+    async (text: string, targetConversationId?: string) => {
+      const conversationIdToUse = targetConversationId ?? conversationId;
+      if (!conversationIdToUse) return;
+      sentToRef.current = conversationIdToUse;
 
       const {
         data: { session },
@@ -73,7 +83,7 @@ export function useChat(conversationId: string | null) {
           body: JSON.stringify({
             message: text,
             history: messages.map((m) => ({ role: m.role, text: m.text })),
-            conversationId,
+            conversationId: conversationIdToUse,
           }),
         });
 

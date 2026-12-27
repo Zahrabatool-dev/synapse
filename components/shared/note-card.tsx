@@ -47,6 +47,26 @@ function getPreviewText(content: unknown): string {
   const text = extractPlainText(content).replace(/\s+/g, " ").trim();
   return text.slice(0, 100) || "No content yet";
 }
+const STICKY_STYLES = [
+  "bg-sticky-purple",
+  "bg-sticky-yellow",
+  "bg-sticky-teal",
+  "bg-sticky-coral",
+  "bg-sticky-blue",
+  "bg-sticky-pink",
+];
+
+function stickyStyleFor(id: string) {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  }
+  return {
+    color: STICKY_STYLES[hash % STICKY_STYLES.length],
+    rotate: hash % 2 === 0 ? "-rotate-[0.4deg]" : "rotate-[0.4deg]",
+  };
+}
+
 interface NoteCardProps {
   note: Note;
   onDeleted: (id: string) => void;
@@ -116,8 +136,16 @@ export function NoteCard({ note, onDeleted, onRenamed }: NoteCardProps) {
     }
   }
 
+  const sticky = stickyStyleFor(note.id);
+
   return (
-    <div className="group relative flex flex-col rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
+    <div
+      className={`sticky-card group relative flex flex-col rounded-2xl border border-black/5 p-5 ${sticky.color} ${sticky.rotate}`}
+    >
+      <span
+        aria-hidden="true"
+        className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-primary/70 shadow-sm ring-2 ring-white/70"
+      />
       <div className="flex items-start justify-between gap-2">
         {isRenaming ? (
           <input
@@ -134,11 +162,11 @@ export function NoteCard({ note, onDeleted, onRenamed }: NoteCardProps) {
             }}
             autoFocus
             onClick={(e) => e.preventDefault()}
-            className="w-full rounded border border-primary/40 bg-background px-1.5 py-0.5 text-sm font-medium text-foreground outline-none"
+            className="w-full rounded-lg border border-primary/40 bg-white px-2 py-1 text-sm font-semibold text-foreground outline-none"
           />
         ) : (
           <Link href={`/notes/${note.id}`} className="min-w-0 flex-1">
-            <h3 className="line-clamp-1 font-medium text-foreground group-hover:text-primary">
+            <h3 className="line-clamp-1 font-bold text-foreground">
               {titleValue}
             </h3>
           </Link>
@@ -148,7 +176,8 @@ export function NoteCard({ note, onDeleted, onRenamed }: NoteCardProps) {
           <DropdownMenuTrigger asChild>
             <button
               onClick={(e) => e.preventDefault()}
-              className="shrink-0 rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-accent-soft hover:text-foreground group-hover:opacity-100"
+              aria-label={`Options for ${note.title}`}
+              className="shrink-0 rounded-md p-1 text-foreground/60 transition-opacity hover:bg-white/70 hover:text-foreground focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
             >
               {isDeleting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -184,10 +213,10 @@ export function NoteCard({ note, onDeleted, onRenamed }: NoteCardProps) {
       </div>
 
       <Link href={`/notes/${note.id}`}>
-        <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-foreground/75">
           {getPreviewText(note.content)}
         </p>
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="mt-4 text-xs font-semibold text-foreground/55">
           {formatDate(note.updated_at)}
         </p>
       </Link>

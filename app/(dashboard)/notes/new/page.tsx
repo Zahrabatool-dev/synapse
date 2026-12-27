@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { PencilDoodle } from "@/components/shared/doodles";
 
 export default function NewNotePage() {
   const router = useRouter();
@@ -47,8 +48,13 @@ export default function NewNotePage() {
   }, [router]);
 
   return (
-    <div className="flex min-h-[60vh] items-center justify-center">
-      <Loader2 className="h-6 w-6 animate-spin text-primary" />
+    <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
+      <PencilDoodle className="mb-4 h-20 w-20 text-primary" />
+      <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-primary" />
+        Creating your note...
+      </p>
+      <p className="mt-1 text-sm text-muted-foreground">A fresh page is on its way.</p>
     </div>
   );
 }

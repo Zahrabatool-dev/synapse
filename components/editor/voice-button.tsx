@@ -84,7 +84,7 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
       setLastTranscript("");
       toast.success("Cleaned up and added");
     } catch {
-      toast.error("Couldn't clean up — inserting as-is");
+      toast.error("Couldn't clean up, inserting as-is.");
       insertTranscript();
     } finally {
       setIsCleaningUp(false);
@@ -95,12 +95,13 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
     <div className="relative inline-block">
       <button
         onClick={handleToggle}
-        className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
+        className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
           isRecording
-            ? "bg-destructive/15 text-destructive"
-            : "text-muted-foreground hover:bg-accent-soft hover:text-foreground"
+            ? "bg-sticky-coral text-destructive"
+            : "text-muted-foreground hover:bg-sticky-teal hover:text-foreground"
         }`}
         title={isRecording ? "Stop recording" : "Record voice note"}
+        aria-label={isRecording ? "Stop recording" : "Record voice note"}
       >
         {isRecording ? (
           <div className="relative flex h-3.5 w-3.5 items-center justify-center">
@@ -113,19 +114,20 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
       </button>
 
       {showPrimer && (
-        <div className="absolute left-0 top-10 z-20 w-72 rounded-lg border border-border bg-card p-4 shadow-lg">
+        <div className="absolute left-0 top-10 z-20 w-72 rounded-2xl border border-black/5 bg-background p-4 shadow-lg">
           <div className="flex items-start justify-between gap-2">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft">
-              <Mic className="h-4 w-4 text-primary" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sticky-teal">
+              <Mic className="h-4 w-4 text-foreground" />
             </div>
             <button
               onClick={() => setShowPrimer(false)}
-              className="text-muted-foreground hover:text-foreground"
+              aria-label="Close"
+              className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
-          <h4 className="mt-2.5 text-sm font-medium text-foreground">
+          <h4 className="mt-2.5 text-sm font-semibold text-foreground">
             Speak your note
           </h4>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -135,7 +137,7 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
           </p>
           <button
             onClick={confirmPrimer}
-            className="mt-3 w-full rounded-md bg-primary py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90"
+            className="mt-3 w-full rounded-xl bg-primary py-2 text-xs font-bold text-white hover:opacity-90"
           >
             Continue
           </button>
@@ -143,7 +145,7 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
       )}
 
       {(isRecording || lastTranscript) && (
-        <div className="absolute left-0 top-10 z-20 w-80 rounded-lg border border-border bg-card p-3 shadow-lg">
+        <div className="absolute left-0 top-10 z-20 w-80 rounded-2xl border border-black/5 bg-background p-3 shadow-lg">
           <p className="min-h-[3em] text-sm text-foreground">
             {lastTranscript}
             <span className="text-muted-foreground">{interimText}</span>
@@ -156,7 +158,7 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
               <button
                 onClick={cleanUpWithAI}
                 disabled={isCleaningUp}
-                className="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground disabled:opacity-60"
+                className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-bold text-white disabled:opacity-60"
               >
                 {isCleaningUp ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -167,7 +169,7 @@ export function VoiceButton({ editor }: { editor: Editor | null }) {
               </button>
               <button
                 onClick={insertTranscript}
-                className="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+                className="rounded-lg border border-black/5 bg-background px-2.5 py-1.5 text-xs font-bold text-foreground shadow-sm hover:bg-muted"
               >
                 Insert as-is
               </button>

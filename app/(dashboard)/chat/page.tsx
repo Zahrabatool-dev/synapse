@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, ArrowUp, Loader2 } from "lucide-react";
+import { ArrowUp, Loader2 } from "lucide-react";
+import { ChatDoodle } from "@/components/shared/doodles";
 import { useChat } from "@/lib/hooks/use-chat";
 import { useConversations } from "@/lib/hooks/use-conversations";
 import { useNotes } from "@/lib/hooks/use-notes";
@@ -52,9 +53,9 @@ export default function ChatPage() {
       setActiveId(conv.id);
     }
 
-    await sendMessage(trimmed);
     setInput("");
     if (textareaRef.current) textareaRef.current.style.height = "auto";
+    await sendMessage(trimmed, conversationId);
     refetch();
   }
 
@@ -94,14 +95,12 @@ export default function ChatPage() {
           </div>
         ) : messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft">
-              <Sparkles className="h-6 w-6 text-primary" />
-            </div>
-            <h1 className="text-2xl font-medium tracking-tight text-foreground">
+            <ChatDoodle className="mb-4 h-16 w-16" />
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
               Chat with your notes
             </h1>
             <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-              Ask questions about anything you&apos;ve written — Synapse will
+              Ask questions about anything you have written. Synapse will
               find the relevant notes and answer using them.
             </p>
 
@@ -111,7 +110,7 @@ export default function ChatPage() {
                   <button
                     key={s}
                     onClick={() => handleSubmit(s)}
-                    className="rounded-xl border border-border bg-card px-4 py-2.5 text-left text-sm text-foreground transition-colors hover:border-primary/40"
+                    className="sticky-card rounded-2xl border border-black/5 bg-sticky-yellow px-4 py-3 text-left text-sm font-medium text-foreground"
                   >
                     {s}
                   </button>
@@ -130,7 +129,7 @@ export default function ChatPage() {
         )}
 
         <div className="border-t border-border pt-4 pb-4">
-          <div className="flex items-end gap-2 rounded-2xl border border-border bg-card p-2 shadow-sm focus-within:border-primary/40">
+          <div className="flex items-end gap-2 rounded-3xl border border-border bg-white p-2 shadow-sm focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20">
             <textarea
               ref={textareaRef}
               value={input}
@@ -152,7 +151,8 @@ export default function ChatPage() {
             <button
               onClick={() => handleSubmit(input)}
               disabled={!input.trim() || isThinking}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
+              aria-label="Send message"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               <ArrowUp className="h-4 w-4" />
             </button>

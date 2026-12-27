@@ -52,23 +52,23 @@ export const SlashCommandList = forwardRef<
 
   if (items.length === 0) {
     return (
-      <div className="rounded-lg border border-border bg-card p-2 text-sm text-muted-foreground shadow-md">
-        No results
+      <div className="rounded-2xl border border-black/5 bg-background p-3 text-sm text-muted-foreground shadow-lg">
+        No results, try another command
       </div>
     );
   }
 
   return (
-    <div className="max-h-72 w-56 overflow-y-auto rounded-lg border border-border bg-card p-1 shadow-md">
+    <div className="max-h-72 w-56 overflow-y-auto rounded-2xl border border-black/5 bg-background p-1.5 shadow-lg">
       {items.map((item, index) => (
         <button
           key={item.title}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => command(item)}
-          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors ${
+          className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition-colors ${
             index === selectedIndex
-              ? "bg-accent-soft text-primary"
-              : "text-foreground hover:bg-accent-soft/60"
+              ? "bg-sticky-purple font-semibold text-foreground"
+              : "text-foreground hover:bg-muted"
           }`}
         >
           <item.icon className="h-4 w-4" />

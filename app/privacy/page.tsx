@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     <main className="relative z-10 flex min-h-screen flex-col bg-background">
       <Navbar />
       <article className="mx-auto w-full max-w-3xl flex-1 px-6 py-14">
-        <h1 className="text-3xl font-medium tracking-tight text-foreground">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">
           Privacy Policy
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
 
         <div className="mt-10 space-y-8 text-sm leading-relaxed text-muted-foreground">
           <section>
-            <h2 className="text-base font-medium text-foreground">What we store</h2>
+            <h2 className="text-base font-bold text-foreground">What we store</h2>
             <p className="mt-2">
               When you create an account we store your name, email address and
               a securely hashed password. When you use Synapse we store the
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-medium text-foreground">Where your data lives</h2>
+            <h2 className="text-base font-bold text-foreground">Where your data lives</h2>
             <p className="mt-2">
               Accounts, notes and images are stored with Supabase, our
               database and authentication provider. The Synapse website itself
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-medium text-foreground">AI processing</h2>
+            <h2 className="text-base font-bold text-foreground">AI processing</h2>
             <p className="mt-2">
               When you chat with your notes, generate flashcards, or clean up
               a voice note, the relevant note text or transcript is sent to
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-medium text-foreground">Voice notes</h2>
+            <h2 className="text-base font-bold text-foreground">Voice notes</h2>
             <p className="mt-2">
               Voice-to-note uses your browser&apos;s built-in speech
               recognition. In browsers such as Chrome, that means your audio
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-medium text-foreground">Email</h2>
+            <h2 className="text-base font-bold text-foreground">Email</h2>
             <p className="mt-2">
               We send only account email: address confirmation when you sign
               up and password reset links when you ask for them. We do not
@@ -77,7 +77,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-medium text-foreground">Cookies and local storage</h2>
+            <h2 className="text-base font-bold text-foreground">Cookies and local storage</h2>
             <p className="mt-2">
               Synapse stores your login session in your browser&apos;s local
               storage so you stay signed in. We do not use advertising or
@@ -86,7 +86,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-medium text-foreground">Deleting your data</h2>
+            <h2 className="text-base font-bold text-foreground">Deleting your data</h2>
             <p className="mt-2">
               You can delete individual notes at any time inside the app. To
               delete your whole account and all of its data, contact the
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-medium text-foreground">Changes and contact</h2>
+            <h2 className="text-base font-bold text-foreground">Changes and contact</h2>
             <p className="mt-2">
               This policy may be updated as Synapse grows, and the date above
               will change when it is. Questions about privacy can be sent to{" "}

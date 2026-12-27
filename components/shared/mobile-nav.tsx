@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { SynapseLogo } from "@/components/shared/logo";
 import {
   FileText,
   Network,
@@ -41,17 +42,19 @@ export function MobileNav() {
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="absolute inset-0 bg-black/50"
+            className="absolute inset-0 bg-foreground/40"
             onClick={() => setOpen(false)}
           />
           <div className="absolute left-0 top-0 flex h-full w-64 flex-col border-r border-border bg-card">
             <div className="flex items-center justify-between px-4 py-4">
-              <span className="text-base font-medium text-foreground">
+              <span className="flex items-center gap-2 text-base font-bold text-foreground">
+                <SynapseLogo size={26} />
                 Synapse
               </span>
               <button
                 onClick={() => setOpen(false)}
-                className="text-muted-foreground hover:text-foreground"
+                className="rounded-md p-1 text-muted-foreground hover:text-foreground"
+                aria-label="Close menu"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -61,7 +64,7 @@ export function MobileNav() {
               <Link
                 href="/notes/new"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
+                className="flex items-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-bold shadow-sm text-primary-foreground"
               >
                 <PlusCircle className="h-4 w-4" />
                 New note
@@ -76,9 +79,9 @@ export function MobileNav() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                       active
-                        ? "bg-accent-soft text-primary"
+                        ? "bg-accent-soft font-bold text-primary"
                         : "text-muted-foreground hover:bg-accent-soft/50 hover:text-foreground"
                     }`}
                   >

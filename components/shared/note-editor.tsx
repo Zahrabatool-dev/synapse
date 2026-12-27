@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
-import { ArrowLeft, Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useNotes, type Note } from "@/lib/hooks/use-notes";
 import { BubbleToolbar } from "@/components/editor/bubble-toolbar";
@@ -83,7 +83,7 @@ export function NoteEditor({ note }: { note: Note }) {
     content: (note.content as object) ?? "",
     editorProps: {
       attributes: {
-        class: "tiptap min-h-[60vh] text-foreground",
+        class: "tiptap min-h-[60vh] text-base leading-relaxed text-foreground",
       },
       handleClick: (view, pos, event) => {
         const target = event.target as HTMLElement;
@@ -156,27 +156,26 @@ export function NoteEditor({ note }: { note: Note }) {
   }, []);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl rounded-2xl border border-black/5 bg-background p-5 shadow-sm sm:p-8">
       <div className="mb-6 flex items-center justify-between">
         <Link
           href="/dashboard"
-          className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          className="text-sm font-bold text-primary hover:underline"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Notes
+          Back to notes
         </Link>
-        <div className="flex h-4 items-center gap-1.5 text-xs text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
           {saveStatus === "saving" && (
-            <>
+            <span className="flex items-center gap-1.5 rounded-full bg-sticky-yellow px-2.5 py-1">
               <Loader2 className="h-3 w-3 animate-spin" />
               Saving...
-            </>
+            </span>
           )}
           {saveStatus === "saved" && (
-            <>
+            <span className="flex items-center gap-1.5 rounded-full bg-sticky-teal px-2.5 py-1">
               <Check className="h-3 w-3" />
               Saved
-            </>
+            </span>
           )}
         </div>
       </div>
@@ -185,10 +184,10 @@ export function NoteEditor({ note }: { note: Note }) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Untitled"
-        className="w-full bg-transparent text-3xl font-medium tracking-tight text-foreground outline-none placeholder:text-muted-foreground"
+        className="w-full bg-transparent font-display text-4xl tracking-tight text-foreground outline-none placeholder:text-muted-foreground" aria-label="Note title"
       />
 
-      <div className="mt-4 flex items-center gap-1 border-b border-border pb-3">
+      <div className="mt-4 flex w-fit items-center gap-1 rounded-full border border-black/5 bg-muted px-2 py-1">
         <VoiceButton editor={editor} />
         <ImageUploadButton editor={editor} />
       </div>
