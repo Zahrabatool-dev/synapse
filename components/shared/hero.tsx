@@ -5,7 +5,7 @@ import { SquiggleDoodle, StarDoodle } from "@/components/shared/doodles";
 
 export function Hero() {
   return (
-    <section className="doodle-bg relative overflow-hidden border-b border-border bg-hero-bg">
+    <section className="relative overflow-hidden border-b border-border bg-hero-bg">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-16 sm:py-20 lg:grid-cols-2 lg:py-24">
         <div className="text-center lg:text-left">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-sticky-yellow px-3.5 py-1.5 text-xs font-semibold text-foreground">

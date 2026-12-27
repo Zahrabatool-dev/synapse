@@ -404,35 +404,18 @@
   filter: none;
 }
 
-/*
-  Faint original doodle pattern for hero, dashboard and auth backgrounds:
-  tiny stars, dots, a squiggle, a lightbulb and a pencil outline at very
-  low opacity, so the background feels alive without touching contrast.
-  Painted as a background image, so it always sits behind content and
-  never intercepts clicks.
-*/
-.doodle-bg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240' fill='none'%3E%3Cpath d='M34 22l2.6 7.4L44 32l-7.4 2.6L34 42l-2.6-7.4L24 32l7.4-2.6z' stroke='%236c2bd9' stroke-opacity='0.16' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='96' cy='40' r='3' fill='%230e9594' fill-opacity='0.2'/%3E%3Ccircle cx='196' cy='26' r='2.4' fill='%23f0654a' fill-opacity='0.22'/%3E%3Cpath d='M150 58c6-8 14 4 20-4s14 4 20-4' stroke='%23f0654a' stroke-opacity='0.18' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='108' r='11' stroke='%23e8a100' stroke-opacity='0.28' stroke-width='1.8'/%3E%3Cpath d='M55 122h10M57 127h6' stroke='%23e8a100' stroke-opacity='0.28' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M60 90v-6M44 96l-4-4M76 96l4-4' stroke='%23e8a100' stroke-opacity='0.28' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M168 128l26-26 7 7-26 26-9 2z' stroke='%230e9594' stroke-opacity='0.18' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M194 102l7 7' stroke='%230e9594' stroke-opacity='0.18' stroke-width='1.8'/%3E%3Ccircle cx='118' cy='150' r='2.6' fill='%236c2bd9' fill-opacity='0.18'/%3E%3Cpath d='M28 196c8-10 18 6 26-4s18 6 26-4' stroke='%230e9594' stroke-opacity='0.16' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M196 190l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2z' stroke='%23e8a100' stroke-opacity='0.3' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M132 206v12M126 212h12' stroke='%23f0654a' stroke-opacity='0.2' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='222' cy='150' r='3' fill='%23e8a100' fill-opacity='0.25'/%3E%3C/svg%3E");
-  background-size: 240px 240px;
-}
 
 /*
-  Hero illustration merge: the illustration has a white background, the
-  section behind it is warm cream. Multiply blending turns the image
-  white into the cream (and lets the faint doodle pattern show through),
-  while the soft edge mask fades the corners, so no rectangle edge or
-  corner shows at any width. Cream is near white, so colours stay true.
+  Hero illustration merge: white-background illustration on warm cream.
+  Multiply blending turns image white into the cream, and a wide
+  feathered radial mask dissolves the outer margin and corners into
+  the background, so no rectangle edge shows. The notebook and sticky
+  notes in the middle stay fully opaque; only the image edges blur out.
 */
 .hero-illustration-fade {
   mix-blend-mode: multiply;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
-    linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
-    linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
-  mask-composite: intersect;
+  -webkit-mask-image: radial-gradient(ellipse 82% 88% at 50% 50%, #000 58%, rgba(0,0,0,0.85) 72%, rgba(0,0,0,0.45) 86%, transparent 99%);
+  mask-image: radial-gradient(ellipse 82% 88% at 50% 50%, #000 58%, rgba(0,0,0,0.85) 72%, rgba(0,0,0,0.45) 86%, transparent 99%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -6,7 +6,7 @@ import { StarDoodle } from "@/components/shared/doodles";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-2">
-      <div className="doodle-bg relative hidden flex-col justify-between overflow-hidden bg-hero-bg p-10 lg:flex">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-hero-bg p-10 lg:flex">
         <Link href="/" className="flex items-center gap-2.5">
           <SynapseLogo size={34} />
           <span className="text-lg font-bold tracking-tight text-foreground">
@@ -41,7 +41,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </p>
       </div>
 
-      <div className="doodle-bg flex flex-col items-center justify-center bg-[#fffdf8] px-6 py-12">
+      <div className="flex flex-col items-center justify-center bg-[#fffdf8] px-6 py-12">
         <div className="w-full max-w-sm">
           <Link href="/" className="mb-8 flex items-center gap-2.5 lg:hidden">
             <SynapseLogo size={34} />
